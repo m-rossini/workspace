@@ -122,6 +122,17 @@ def claude_type(url):
     return "sse" if url.rstrip("/").endswith("/sse") else "http"
 
 
+def claude_headers(config):
+    """Translate hub {env:VAR} references to Claude's ${VAR} expansion."""
+    headers = config.get("headers")
+    if not headers:
+        return None
+    return {
+        k: re.sub(r"\{env:([A-Za-z_][A-Za-z0-9_]*)\}", r"${\1}", v)
+        for k, v in headers.items()
+    }
+
+
 def distribute_claude(servers):
     path = os.path.expanduser("~/.claude.json")
     if not os.path.exists(path):
@@ -148,10 +159,14 @@ def distribute_claude(servers):
         if not config.get("url"):
             print(f"  skip {name}: no url (Claude remote servers need one)")
             continue
-        existing[name] = {
+        entry = {
             "type": claude_type(config["url"]),
             "url": config["url"],
         }
+        headers = claude_headers(config)
+        if headers:
+            entry["headers"] = headers
+        existing[name] = entry
         added.append(name)
 
     data["mcpServers"] = existing
