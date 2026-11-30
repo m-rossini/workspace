@@ -275,6 +275,24 @@ done
 LANEOF
   fi
 
+  # 0b. LAN mirror refspec: fetch boyz's origin/main (fresh from github)
+  # instead of boyz's local main (stale when another branch is checked out).
+  if [ -n "$via" ] && [ "$transport" = "ssh" ]; then
+    rexec "$uh" "sh -s" <<LANMIRROR 2>/dev/null
+for d in "$root"/*/; do
+  [ -d "\$d/.git" ] || continue
+  url=\$(git -C "\$d" config --get remote.origin.url 2>/dev/null) || continue
+  case "\$url" in *github.com*) ;; *) continue ;; esac
+  if ! git -C "\$d" config --get-all remote.origin.fetch 2>/dev/null | grep -qx '^+refs/remotes/origin/main:refs/remotes/origin/main'; then
+    git -C "\$d" config --unset-all remote.origin.fetch 2>/dev/null
+    git -C "\$d" config --add remote.origin.fetch '+refs/remotes/origin/main:refs/remotes/origin/main'
+    git -C "\$d" config --add remote.origin.fetch '+refs/remotes/origin/master:refs/remotes/origin/master'
+    echo "mirror-fetch configured: \$d"
+  fi
+done
+LANMIRROR
+  fi
+
   # 1. workspace first (carries skills/ + mcp/ sources)
   local ws="$root/workspace"
   local ws_state
