@@ -287,9 +287,10 @@ done
 LANEOF
   fi
 
-  # 0b. LAN mirror refspec: deploy boxes pull via $via. The via source's
-  # LOCAL branches may be stale (another branch checked out), so fetch the
-  # source's origin/<default> ref directly (DEFMAP probed on the hub).
+  # 0b. LAN mirror: deploy boxes pull via $via. The via source's LOCAL
+  # branches may be stale, so fetch the source's origin/<default> ref
+  # directly (single refspec), and point the checked-out default branch
+  # at that tracking ref (plain clone/checkout leaves it unresolvable).
   if [ -n "$via" ] && [ "$transport" = "ssh" ]; then
     _pairs=""
     while IFS= read -r _l <&4 || [ -n "$_l" ]; do
@@ -305,16 +306,18 @@ for _p in $_pairs; do
     case "\$url" in *github.com*) ;; *) continue ;; esac
     rn=\$(printf '%s' "\$url" | sed 's|.*github.com.||; s|\.git$||')
     [ "\$rn" = "\$_r" ] || [ "\$rn" = "m-rossini/\$_r" ] || [ "\$rn" = "OneGoodArea/\$_r" ] || continue
-    # default refspec first (keeps @{u} validation + normal mappings working),
-    # explicit origin/<branch> second (wins the value: fresh from via source).
-    std="+refs/heads/*:refs/remotes/origin/*"
     want="+refs/remotes/origin/\$_b:refs/remotes/origin/\$_b"
     have=\$(git -C "\$d" config --get-all remote.origin.fetch 2>/dev/null | tr '\n' '|')
-    if [ "\$have" != "\${std}|\${want}|" ]; then
+    if [ "\$have" != "\${want}|" ]; then
       git -C "\$d" config --unset-all remote.origin.fetch 2>/dev/null
-      git -C "\$d" config --add remote.origin.fetch "\$std"
       git -C "\$d" config --add remote.origin.fetch "\$want"
       echo "mirror-fetch: \$d tracks origin/\$_b via LAN"
+    fi
+    cur=\$(git -C "\$d" rev-parse --abbrev-ref HEAD 2>/dev/null)
+    if [ "\$cur" = "\$_b" ] && ! git -C "\$d" rev-parse --verify '@{u}' >/dev/null 2>&1; then
+      git -C "\$d" config branch."\$cur".remote origin
+      git -C "\$d" config branch."\$cur".merge "refs/remotes/origin/\$_b"
+      echo "mirror-upstream: \$d tracks origin/\$_b"
     fi
   done
 LANMIRROR
