@@ -81,7 +81,7 @@ reachable() {
   case "$transport" in
     local) return 0 ;;
     local-win) [ -d "$3" ] && return 0 || return 1 ;;
-    ssh) rexec "$uh" true 2>/dev/null ;;
+    ssh) rexec "$uh" true </dev/null 2>/dev/null ;;
   esac
 }
 
@@ -91,7 +91,7 @@ remote_home() {
   case "$transport" in
     local) printf '%s' "$HOME" ;;
     local-win) printf '%s' "$3" ;;
-    ssh) rexec "$uh" 'printf %s "$HOME"' 2>/dev/null ;;
+    ssh) rexec "$uh" 'printf %s "$HOME"' </dev/null 2>/dev/null ;;
   esac
 }
 
@@ -118,7 +118,7 @@ EOF
 ff_pull() { # ff_pull USERHOST DIR -> 0 on success
   local uh="$1" dir="$2"
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would pull)"; return 0; fi
-  rexec "$uh" git -C "$dir" pull --ff-only --quiet 2>&1 | head -n 3
+  rexec "$uh" git -C "$dir" pull --ff-only --quiet </dev/null 2>&1 | head -n 3
 }
 
 clone_repo() { # clone_repo USERHOST ROOT OWNER/REPO -> local dir name or "" on skip
@@ -126,7 +126,7 @@ clone_repo() { # clone_repo USERHOST ROOT OWNER/REPO -> local dir name or "" on 
   local reponame="${entry#*/}"
   local dest="$root/$reponame"
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would clone $entry -> $dest)"; printf '%s' "$dest"; return 0; fi
-  if rexec "$uh" git clone --quiet "git@github.com:$entry.git" "$dest" 2>&1 | head -n 3; then
+  if rexec "$uh" git clone --quiet "git@github.com:$entry.git" "$dest" </dev/null 2>&1 | head -n 3; then
     printf '%s' "$dest"
   else
     echo "    CLONE FAILED: $entry (check deploy key on target)" >&2
@@ -196,7 +196,7 @@ sync_skills_remote() { # ssh machine: run its workspace copy of sync-skills.sh
   local uh="$1" ws="$2"
   echo "  [skills] syncing via workspace scripts..."
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would run $ws/scripts/sync-skills.sh)"; return 0; fi
-  rexec "$uh" bash "$ws/scripts/sync-skills.sh" 2>&1 | sed 's/^/    /' | head -n 15
+  rexec "$uh" bash "$ws/scripts/sync-skills.sh" </dev/null 2>&1 | sed 's/^/    /' | head -n 15
 }
 
 sync_skills_win() { # marco: copy (never symlink - Windows apps can't resolve WSL targets)
@@ -228,7 +228,7 @@ sync_mcp_remote() {
   local uh="$1" ws="$2"
   echo "  [mcp] distributing (add-only)..."
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would run $ws/scripts/sync-mcp-distribute.py)"; return 0; fi
-  rexec "$uh" python3 "$ws/scripts/sync-mcp-distribute.py" 2>&1 | sed 's/^/    /' | head -n 15
+  rexec "$uh" python3 "$ws/scripts/sync-mcp-distribute.py" </dev/null 2>&1 | sed 's/^/    /' | head -n 15
 }
 
 sync_mcp_win() {
@@ -263,7 +263,7 @@ sync_machine() {
     ws_url=$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || echo "git@github.com:m-rossini/workspace.git")
     echo "  [workspace] missing - cloning from $ws_url"
     if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would clone)"; else
-      if rexec "$uh" git clone --quiet "$ws_url" "$ws" 2>&1 | head -n 3; then echo "  [workspace] cloned"; else echo "  [workspace] CLONE FAILED"; note "$uh" "workspace" "clone failed"; return; fi
+      if rexec "$uh" git clone --quiet "$ws_url" "$ws" </dev/null 2>&1 | head -n 3; then echo "  [workspace] cloned"; else echo "  [workspace] CLONE FAILED"; note "$uh" "workspace" "clone failed"; return; fi
     fi
   else
     sync_repo_at "$uh" "$ws" "workspace" || true
@@ -289,7 +289,7 @@ sync_machine() {
     echo "  [projects] agent role - repos not synced (skills+mcp only)"
     return
   fi
-  while IFS= read -r entry || [ -n "$entry" ]; do
+  while IFS= read -r entry <&4 || [ -n "$entry" ]; do
     [ -z "$entry" ] && continue
     local rname="${entry#*/}"
     [ "$rname" = "workspace" ] && continue
@@ -311,7 +311,7 @@ sync_machine() {
       continue
     fi
     sync_repo_at "$uh" "$dir" "$rname" || true
-  done <<<"$CATALOGUE"
+  done 4<<<"$CATALOGUE"
   # deploy extras that are not in the catalogue (local-only repos): report state
   if [ "$role" = "deploy" ]; then
     IFS=',' read -ra extras <<<"$repos"
