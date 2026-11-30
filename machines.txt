@@ -1,0 +1,22 @@
+# machines.txt — hardware catalogue: every machine in the fleet.
+# One entry per line: user@host | role | projects-root | transport | repos
+#
+# role:
+#   dev    = full project catalogue + workspace (dev AND deploy use)
+#   deploy = workspace + listed repos only (runs services, no dev)
+#   agent  = skills + MCP only, no repo clones (e.g. Windows side)
+# transport:
+#   local     = this machine, run directly (no SSH)
+#   local-win = Windows profile on this machine, served via /mnt/c (no SSH)
+#   ssh       = reachable over SSH with key auth (BatchMode, no passwords)
+# repos: ALL | comma-separated catalogue repo names.
+#   workspace is always synced regardless of this field.
+#   Repos with no git origin on a machine are reported, never touched.
+#
+# Status probed 2026-11-30. tengelmann is OFFLINE (no ping, stale ARP).
+perez@perez | dev | /home/perez/projetos | local | ALL
+marco@perez | agent | /mnt/c/Users/marco | local-win | -
+boyz@boyz | dev | /home/boyz/projetos | ssh | ALL
+tengelmann@tengelmann | dev | /home/tengelmann/projetos | ssh | ALL
+rossini@rossini | deploy | /home/rossini/projetos | ssh | workspace
+lilo@lilo | deploy | /home/lilo/projetos | ssh | workspace,adverts-removal
