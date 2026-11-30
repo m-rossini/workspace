@@ -305,10 +305,14 @@ for _p in $_pairs; do
     case "\$url" in *github.com*) ;; *) continue ;; esac
     rn=\$(printf '%s' "\$url" | sed 's|.*github.com.||; s|\.git$||')
     [ "\$rn" = "\$_r" ] || [ "\$rn" = "m-rossini/\$_r" ] || [ "\$rn" = "OneGoodArea/\$_r" ] || continue
+    # default refspec first (keeps @{u} validation + normal mappings working),
+    # explicit origin/<branch> second (wins the value: fresh from via source).
+    std="+refs/heads/*:refs/remotes/origin/*"
     want="+refs/remotes/origin/\$_b:refs/remotes/origin/\$_b"
     have=\$(git -C "\$d" config --get-all remote.origin.fetch 2>/dev/null | tr '\n' '|')
-    if [ "\$have" != "\${want}|" ]; then
+    if [ "\$have" != "\${std}|\${want}|" ]; then
       git -C "\$d" config --unset-all remote.origin.fetch 2>/dev/null
+      git -C "\$d" config --add remote.origin.fetch "\$std"
       git -C "\$d" config --add remote.origin.fetch "\$want"
       echo "mirror-fetch: \$d tracks origin/\$_b via LAN"
     fi
