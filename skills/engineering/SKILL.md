@@ -33,3 +33,9 @@ description: Use for general engineering conduct — how to interact before impl
 11. Reuse existing patterns and abstractions before introducing new ones.
 12. Avoid unnecessary complexity, premature abstraction, and speculative architecture.
 13. Optimize for readability, reviewability, and long-term maintainability.
+
+## Planning Discipline
+
+14. Planning and implementation are distinct phases — never mix them. Finish and agree the plan before writing implementation code.
+15. A ready plan states: purpose, high-level steps, and the git workflow (isolation via branch or worktree, commits to be made, where pushes go).
+16. Name saved plans meaningfully so they can be found later (e.g. `docs/PLAN/<NNN>-<meaningful-name>.md`); break large efforts into one story per correlated plan, one task per step.
