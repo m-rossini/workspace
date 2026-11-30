@@ -147,7 +147,7 @@ find_repo_dir() {
   rexec "$uh" "sh -s" <<EOF 2>/dev/null
 for d in "$root"/*/; do
   [ -d "\$d/.git" ] || continue
-  url=\$(git -C "\$d" remote get-url origin 2>/dev/null) || continue
+  url=\$(git -C "\$d" config --get remote.origin.url 2>/dev/null) || continue
   url=\${url%.git}
   case "\$url" in *@github.com:*|*github.com/*) ;; *) continue ;; esac
   rn=\${url#*:}; rn=\${rn#*github.com/}
@@ -233,6 +233,10 @@ sync_skills_win() { # marco: copy (never symlink - Windows apps can't resolve WS
 
 sync_mcp_remote() {
   local uh="$1" ws="$2"
+  if ! rexec "$uh" "ls ~/.claude.json ~/.config/opencode/opencode.jsonc ~/.codex/config.toml" </dev/null >/dev/null 2>&1; then
+    echo "  [mcp] no agent configs on target - skipped (nothing to distribute into)"
+    return 0
+  fi
   echo "  [mcp] distributing (add-only)..."
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would run $ws/scripts/sync-mcp-distribute.py)"; return 0; fi
   rexec "$uh" python3 "$ws/scripts/sync-mcp-distribute.py" </dev/null 2>&1 | sed 's/^/    /' | head -n 15
@@ -247,7 +251,7 @@ sync_mcp_win() {
 
 # --- per-machine ---------------------------------------------------------------
 sync_machine() {
-  local uh="$1" role="$2" root="$3" transport="$4" repos="$5"
+  local uh="$1" role="$2" root="$3" transport="$4" repos="$5" via="$6"
   echo ""
   echo "=== $uh [$role] ==="
 
@@ -260,6 +264,16 @@ sync_machine() {
   local home
   home=$(remote_home "$uh" "$transport" "$root")
   root="${root/#\~/$home}"
+
+  # 0. LAN redirect: pull github URLs through a peer when no GitHub key
+  if [ -n "$via" ] && [ "$transport" = "ssh" ]; then
+    local entries
+    entries=$(printf '%s' "$CATALOGUE" | tr '\n' ' ')
+    rexec "$uh" "sh -s" </dev/null <<LANEOF 2>/dev/null
+for e in $entries; do repo=\${e#*/}; git config --global --get-all url."$via/\$repo".insteadOf 2>/dev/null | grep -qxF "git@github.com:\$e.git" || git config --global --add url."$via/\$repo".insteadOf "git@github.com:\$e.git" || echo "INSTEADOF FAILED: \$e";
+done
+LANEOF
+  fi
 
   # 1. workspace first (carries skills/ + mcp/ sources)
   local ws="$root/workspace"
@@ -350,12 +364,13 @@ while IFS= read -r line <&3 || [ -n "$line" ]; do
   root=$(printf '%s' "$line" | cut -d'|' -f3 | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
   transport=$(printf '%s' "$line" | cut -d'|' -f4 | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
   repos=$(printf '%s' "$line" | cut -d'|' -f5 | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  via=$(printf '%s' "$line" | cut -d'|' -f6 | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
   if [ "${#TARGETS[@]}" -gt 0 ]; then
     skip=1
     for t in "${TARGETS[@]}"; do case "$uh" in *"$t"*) skip=0 ;; esac; done
     [ "$skip" -eq 1 ] && continue
   fi
-  sync_machine "$uh" "$role" "$root" "$transport" "$repos"
+  sync_machine "$uh" "$role" "$root" "$transport" "$repos" "$via"
 done 3< "$MACHINES_FILE"
 
 echo ""
