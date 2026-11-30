@@ -18,3 +18,4 @@ m-rossini/funk-of-the-floating-islands
 m-rossini/video_pipeline
 m-rossini/wifi
 m-rossini/workspace
+m-rossini/simple_radar
