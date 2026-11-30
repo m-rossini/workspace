@@ -118,7 +118,10 @@ EOF
 ff_pull() { # ff_pull USERHOST DIR -> 0 on success
   local uh="$1" dir="$2"
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would pull)"; return 0; fi
-  rexec "$uh" git -C "$dir" pull --ff-only --quiet </dev/null 2>&1 | head -n 3
+  local out rc
+  out=$(rexec "$uh" git -C "$dir" pull --ff-only --quiet </dev/null 2>&1); rc=$?
+  [ -n "$out" ] && printf '%s\n' "$out" | head -n 3
+  return $rc
 }
 
 clone_repo() { # clone_repo USERHOST ROOT OWNER/REPO -> local dir name or "" on skip
@@ -126,11 +129,15 @@ clone_repo() { # clone_repo USERHOST ROOT OWNER/REPO -> local dir name or "" on 
   local reponame="${entry#*/}"
   local dest="$root/$reponame"
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would clone $entry -> $dest)"; printf '%s' "$dest"; return 0; fi
-  if rexec "$uh" git clone --quiet "git@github.com:$entry.git" "$dest" </dev/null 2>&1 | head -n 3; then
+  local out rc
+  out=$(rexec "$uh" git clone --quiet "git@github.com:$entry.git" "$dest" </dev/null 2>&1); rc=$?
+  [ -n "$out" ] && printf '%s\n' "$out" | head -n 3
+  if [ $rc -eq 0 ]; then
     printf '%s' "$dest"
   else
     echo "    CLONE FAILED: $entry (check deploy key on target)" >&2
     printf ''
+    return 1
   fi
 }
 
@@ -263,7 +270,9 @@ sync_machine() {
     ws_url=$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || echo "git@github.com:m-rossini/workspace.git")
     echo "  [workspace] missing - cloning from $ws_url"
     if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would clone)"; else
-      if rexec "$uh" git clone --quiet "$ws_url" "$ws" </dev/null 2>&1 | head -n 3; then echo "  [workspace] cloned"; else echo "  [workspace] CLONE FAILED"; note "$uh" "workspace" "clone failed"; return; fi
+      ws_out=$(rexec "$uh" git clone --quiet "$ws_url" "$ws" </dev/null 2>&1); ws_rc=$?
+      [ -n "$ws_out" ] && printf '%s\n' "$ws_out" | head -n 3
+      if [ "$ws_rc" -eq 0 ]; then echo "  [workspace] cloned"; else echo "  [workspace] CLONE FAILED"; note "$uh" "workspace" "clone failed"; return; fi
     fi
   else
     sync_repo_at "$uh" "$ws" "workspace" || true
