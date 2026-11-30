@@ -58,6 +58,16 @@ catalogue_repos() {
 }
 CATALOGUE=$(catalogue_repos)
 
+# default branch per catalogue repo, probed once locally (hub has GitHub SSH).
+# format: "repo:branch" lines. used for LAN-mirror refspecs and fresh clones.
+DEFMAP=""
+for _e in $CATALOGUE; do
+  _r="${_e#*/}"
+  _b=$(git ls-remote --symref "git@github.com:${_e}.git" HEAD 2>/dev/null | awk '/^ref:/{print $2}' | sed 's#^refs/heads/##' | head -1)
+  [ -n "$_b" ] && DEFMAP="${DEFMAP}${_r}:${_b}
+"
+done
+
 need_attention=()
 note() { # note MACHINE REPO DETAIL -> final report list
   need_attention+=("$1 :: $2 :: $3")
@@ -129,10 +139,12 @@ clone_repo() { # clone_repo USERHOST ROOT OWNER/REPO -> local dir name or "" on 
   local reponame="${entry#*/}"
   local dest="$root/$reponame"
   if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would clone $entry -> $dest)"; printf '%s' "$dest"; return 0; fi
+  _cb=$(printf '%s' "$DEFMAP" | sed -n "s|^${reponame}:\(.*\)$|\1|p" | head -1)
   local out rc
   out=$(rexec "$uh" git clone --quiet "git@github.com:$entry.git" "$dest" </dev/null 2>&1); rc=$?
   [ -n "$out" ] && printf '%s\n' "$out" | head -n 3
   if [ $rc -eq 0 ]; then
+    if [ -n "$_cb" ]; then rexec "$uh" git -C "$dest" checkout -q "$_cb" </dev/null >/dev/null 2>&1 || true; fi
     printf '%s' "$dest"
   else
     echo "    CLONE FAILED: $entry (check deploy key on target)" >&2
@@ -275,21 +287,32 @@ done
 LANEOF
   fi
 
-  # 0b. LAN mirror refspec: fetch boyz's origin/main (fresh from github)
-  # instead of boyz's local main (stale when another branch is checked out).
+  # 0b. LAN mirror refspec: deploy boxes pull via $via. The via source's
+  # LOCAL branches may be stale (another branch checked out), so fetch the
+  # source's origin/<default> ref directly (DEFMAP probed on the hub).
   if [ -n "$via" ] && [ "$transport" = "ssh" ]; then
+    _pairs=""
+    while IFS= read -r _l <&4 || [ -n "$_l" ]; do
+      _r="${_l%%:*}"; _b="${_l##*:}"
+      [ -n "$_r" ] && [ -n "$_b" ] && _pairs="$_pairs $_r:$_b"
+    done 4<<<"$DEFMAP"
     rexec "$uh" "sh -s" <<LANMIRROR 2>/dev/null
-for d in "$root"/*/; do
-  [ -d "\$d/.git" ] || continue
-  url=\$(git -C "\$d" config --get remote.origin.url 2>/dev/null) || continue
-  case "\$url" in *github.com*) ;; *) continue ;; esac
-  if ! git -C "\$d" config --get-all remote.origin.fetch 2>/dev/null | grep -qx '^+refs/remotes/origin/main:refs/remotes/origin/main'; then
-    git -C "\$d" config --unset-all remote.origin.fetch 2>/dev/null
-    git -C "\$d" config --add remote.origin.fetch '+refs/remotes/origin/main:refs/remotes/origin/main'
-    git -C "\$d" config --add remote.origin.fetch '+refs/remotes/origin/master:refs/remotes/origin/master'
-    echo "mirror-fetch configured: \$d"
-  fi
-done
+for _p in $_pairs; do
+  _r=\${_p%%:*}; _b=\${_p##*:}
+  for d in "$root"/*/; do
+    [ -d "\$d/.git" ] || continue
+    url=\$(git -C "\$d" config --get remote.origin.url 2>/dev/null) || continue
+    case "\$url" in *github.com*) ;; *) continue ;; esac
+    rn=\$(printf '%s' "\$url" | sed 's|.*github.com.||; s|\.git$||')
+    [ "\$rn" = "\$_r" ] || [ "\$rn" = "m-rossini/\$_r" ] || [ "\$rn" = "OneGoodArea/\$_r" ] || continue
+    want="+refs/remotes/origin/\$_b:refs/remotes/origin/\$_b"
+    have=\$(git -C "\$d" config --get-all remote.origin.fetch 2>/dev/null | tr '\n' '|')
+    if [ "\$have" != "\${want}|" ]; then
+      git -C "\$d" config --unset-all remote.origin.fetch 2>/dev/null
+      git -C "\$d" config --add remote.origin.fetch "\$want"
+      echo "mirror-fetch: \$d tracks origin/\$_b via LAN"
+    fi
+  done
 LANMIRROR
   fi
 
