@@ -4,7 +4,12 @@
 # One entry per line. Lines starting with # are comments.
 OneGoodArea/OneGoodArea
 m-rossini/bns
-m-rossini/document_repository
+# REMOVED: m-rossini/document_repository — remote is archived (read-only since
+# 2026-11-27, deprecated in favor of mroffice). FLEET ACTION on every machine:
+# delete the local clone and do NOT re-clone; use mroffice instead:
+#   rm -rf <siblings>/document_repository
+# (Local May-2026 commits were unrelated to remote history; a backup bundle of
+# the deleted clone was saved before removal.)
 m-rossini/health_fitness
 m-rossini/international_futebol_data
 m-rossini/international_results
