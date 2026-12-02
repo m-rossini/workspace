@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """ai-sync - Interactive REPL driver for skill, MCP, and repo sync operations.
 
+MCP sync is one-way hub (mcp/servers.json) -> agents via distribute.
+Collect (agents -> hub) runs only on direct ask, never as part of full sync.
+
 This repo (`workspace`) is the hub for the projects sitting next to it
 (sibling directories at the same level as this repo):
   - skills/  -> source of truth for agent skills
@@ -113,12 +116,9 @@ def ask_interactive_or_not():
 
 def run_full_sync():
     print("Non-interactive mode: running full sync...")
+    print("MCP direction: one-way hub -> agents (collect skipped; run it only on direct ask).")
     subprocess.run(
         ["bash", os.path.join(REPO_DIR, "scripts", "sync-skills.sh")], check=True
-    )
-    subprocess.run(
-        [sys.executable, os.path.join(REPO_DIR, "scripts", "sync-mcp-collect.py")],
-        check=True,
     )
     subprocess.run(
         [sys.executable, os.path.join(REPO_DIR, "scripts", "sync-mcp-distribute.py")],
@@ -164,8 +164,8 @@ def run_interactive():
             print(f"{i:<6} {name:<20} {cl_status:<10} {cx_status:<10} {oc_status:<10}")
 
         print("\nCommands:")
-        print("  [a] Collect MCP definitions from all agents")
-        print("  [d] Distribute MCP definitions to all agents")
+        print("  [a] Collect MCP definitions from all agents (REVERSE, direct ask only)")
+        print("  [d] Distribute MCP definitions to all agents (one-way hub -> agents)")
         print("  [s] Sync all sibling repos to latest (fetch + ff-pull)")
         print("  [c] Check sibling repo status (fetch only, no pulls)")
         print("  [q] Quit")

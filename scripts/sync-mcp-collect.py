@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # sync-mcp-collect - Collect MCP server definitions from all agent configs
+# REVERSE sync only: runs only when the user asks directly.
+# Normal sync is one-way hub (mcp/servers.json) -> agents via
+# sync-mcp-distribute.py. Do NOT run collect as part of a default/full sync.
 
 import json
 import os
@@ -50,6 +53,14 @@ def read_opencode_mcp():
                 if url:
                     entry['url'] = url
                     entry['type'] = config.get('type', 'remote')
+                if config.get('command'):
+                    entry['command'] = config['command']
+                    if config.get('args'):
+                        entry['args'] = config['args']
+                    if config.get('env'):
+                        entry['env'] = config['env']
+                    if config.get('type'):
+                        entry['type'] = config['type']
                 if 'headers' in config:
                     entry['headers'] = redact_bearer(config['headers'], name)
                 if 'oauth' in config:
@@ -74,6 +85,14 @@ def read_claude_mcp():
             if url:
                 entry['url'] = url
                 entry['type'] = config.get('type', 'http')
+            if config.get('command'):
+                entry['command'] = config['command']
+                if config.get('args'):
+                    entry['args'] = config['args']
+                if config.get('env'):
+                    entry['env'] = config['env']
+                if config.get('type'):
+                    entry['type'] = config['type']
             if 'headers' in config:
                 entry['headers'] = redact_bearer(config['headers'], name)
             if 'oauth' in config:
