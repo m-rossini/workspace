@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # sync-mcp-distribute - Distribute MCP server definitions to all agent configs
 #
+# Hub is canonical: sync is one-way hub -> agents (add-only, never
+# overwrites). Reverse collection (agents -> hub) runs only when the user
+# asks for it directly via sync-mcp-collect.py.
+#
 # Safety rules (learned the hard way):
 #   1. NEVER overwrite an entry that already exists. Existing agent config is
 #      the source of truth for that agent; this script only ADDS missing servers.
@@ -156,16 +160,27 @@ def distribute_claude(servers):
             else:
                 skipped.append(name)
             continue
-        if not config.get("url"):
-            print(f"  skip {name}: no url (Claude remote servers need one)")
+        if config.get("url"):
+            entry = {
+                "type": claude_type(config["url"]),
+                "url": config["url"],
+            }
+            headers = claude_headers(config)
+            if headers:
+                entry["headers"] = headers
+        elif config.get("command"):
+            # Local stdio server (e.g. playwright via npx).
+            entry = {
+                "type": "stdio",
+                "command": config["command"],
+            }
+            if config.get("args"):
+                entry["args"] = config["args"]
+            if config.get("env"):
+                entry["env"] = config["env"]
+        else:
+            print(f"  skip {name}: no url or command in servers.json")
             continue
-        entry = {
-            "type": claude_type(config["url"]),
-            "url": config["url"],
-        }
-        headers = claude_headers(config)
-        if headers:
-            entry["headers"] = headers
         existing[name] = entry
         added.append(name)
 

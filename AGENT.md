@@ -31,10 +31,10 @@ All scripts resolve paths from their own location; run them from this repo.
 | "sync repos non-interactive" | `./scripts/sync-repos.sh --non-interactive` (safe pulls only, pushes skipped) |
 | "sync repo `<name>`" | `./scripts/sync-repos.sh <name>` |
 | "scan new projects" | `./scripts/scan-new-projects.sh [--check]` (find untracked sibling dirs, ask to add; `.sync-ignore` remembers no) |
-| "full sync" | `./ai-sync --non-interactive` (skills + MCP collect + MCP distribute + repos) |
+| "full sync" | `./ai-sync --non-interactive` (skills + MCP distribute (one-way hub → agents) + repos; never collects) |
 | "sync skill(s) [`<name>`]" | `./scripts/sync-skills.sh [<name>]` |
-| "collect MCP" | `./scripts/sync-mcp-collect.py` (agent configs → `mcp/servers.json`) |
-| "distribute MCP [`<name>`]" | `./scripts/sync-mcp-distribute.py [<name>]` (add-only) |
+| "sync MCP" / "distribute MCP [`<name>`]" | `./scripts/sync-mcp-distribute.py [<name>]` (one-way hub `mcp/servers.json` → agents, add-only) |
+| "collect MCP" | `./scripts/sync-mcp-collect.py` (REVERSE agents → hub, direct ask only, never part of sync) |
 | "remove MCP `<name>`" | `./scripts/sync-mcp-remove.py <name>` (servers.json + all agent configs) |
 
 ## MCP servers — use these first

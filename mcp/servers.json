@@ -85,10 +85,16 @@
     ]
   },
   "playwright": {
-    "source": "opencode",
+    "source": "codex",
     "enabled": true,
+    "command": "npx",
+    "args": [
+      "-y",
+      "@playwright/mcp@latest"
+    ],
     "sources": [
       "opencode",
+      "claude",
       "codex"
     ]
   }
