@@ -30,7 +30,13 @@ from each sibling's Makefile (no refactor performed).
 | the_book | no | |
 | oracle-oci | no | |
 | workspace | no | (this hub) |
-| balance, config, containers, data, f1_timing, genealogy, tv | no | non-git folders |
+| balance | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
+| config | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
+| containers | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
+| data | no | 30 GB — large dir, reported never auto-initialized (scan-new-projects.sh rule 3) |
+| f1_timing | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
+| genealogy | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
+| tv | no | in `.sync-ignore` ("decided local-only"), 1.7 GB |
 
 ## 2. Every target found (grouped by project)
 
@@ -128,6 +134,7 @@ document_repo) in addition to the canonical core.
 - Variables are overridable with `?=` and documented in `help` (`VAR=$(VAR)`).
 - Container runtime is auto-detected (podman first, then docker), overridable via `CONTAINER_RUNTIME=...` — consistent with the permissions work (`docker`, `podman` allowed without asking).
 - Thin wrappers delegate to `scripts/*.sh` (photo_pipeline) or `make/*.mk` includes (mroffice, international_futebol_data) rather than inlining long recipes.
+- **GitHub repo creation / push:** the `gh` CLI is not installed on this machine. Per the MCP-first rule in AGENT.md, use the GitHub MCP server (`mcp/servers.json` → `github`) for any GitHub write actions (create repo, push, PR) rather than the `gh` CLI.
 
 ## 5. Recommended canonical core for a new project
 
