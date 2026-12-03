@@ -16,12 +16,15 @@ resolves from the repo location, so the tree works wherever it is cloned.
 |---|---|
 | `skills/` | Source of truth for agent skills (`agent-coordination`, `git`, `container-test`, `concise-writing`, …). `skills/synced/` is a generated cache, git-ignored. |
 | `mcp/servers.json` | Source of truth for MCP server definitions. |
+| `scripts/install-agents.sh` | Installs/updates Claude Code, Codex, and OpenCode with the vendors' official installers. |
+| `scripts/sync-plugins.sh` | Installs the Ponytail plugin into Claude / Codex / OpenCode (upstream, idempotent). |
 | `scripts/sync-skills.sh` | Links skills into Claude / Codex / OpenCode. |
 | `scripts/sync-mcp-collect.py` | Pulls MCP definitions from all agent configs into `mcp/servers.json`. |
 | `scripts/sync-mcp-distribute.py` | Adds missing MCP servers to all agent configs (add-only, never overwrites). |
 | `scripts/sync-mcp-remove.py <name>` | Removes an MCP server from `servers.json` + all agent configs. |
 | `scripts/scan-new-projects.sh [--check] [name]` | Finds sibling dirs that are not repos yet and asks to add them (init + commit, optional GitHub push). `.sync-ignore` lists dirs to never suggest. |
 | `scripts/sync-repos.sh` | Fetches + fast-forward-pulls every sibling git repo. This is the "always on latest" mechanism. |
+| `scripts/sync-fleet.sh` | Runs workspace, agents, plugins, skills, MCP, and repo sync across every machine in `machines.txt`. |
 | `catalogue.txt` | Minimum catalogue of hub projects by remote `owner/repo`. `sync-repos.sh` warns about entries not cloned locally. |
 | `ai-sync` | Interactive driver (and `--non-interactive` full-sync) over all of the above. |
 | `scripts/statusline.sh` | Claude Code status line (dir, branch/worktree, model, date/time, tokens, cost). Linked from `~/.claude/statusline.sh`. |
@@ -30,6 +33,16 @@ resolves from the repo location, so the tree works wherever it is cloned.
 ## Workflows
 
 ```bash
+# Agent CLIs + Ponytail plugin on this machine
+./scripts/install-agents.sh --check   # report what is installed
+./scripts/install-agents.sh           # install missing (official installers)
+./scripts/sync-plugins.sh --check     # report plugin status
+./scripts/sync-plugins.sh             # install/refresh Ponytail
+
+# Whole fleet (agents, plugins, skills, MCP, repos)
+./scripts/sync-fleet.sh --check
+./scripts/sync-fleet.sh --install-agents
+
 # Before starting work anywhere: bring everything to latest
 ./scripts/sync-repos.sh --check   # preview: behind / ahead / dirty per repo
 ./scripts/sync-repos.sh           # interactive: asks before each pull/push
@@ -41,6 +54,9 @@ resolves from the repo location, so the tree works wherever it is cloned.
 # Single repo
 ./scripts/sync-repos.sh bns
 ```
+
+After a plugin install: trust Ponytail's two hooks in Codex via `/hooks`, and
+restart OpenCode. On a newly installed agent CLI, sign in once normally.
 
 ### Safety rules (`sync-repos.sh`)
 
