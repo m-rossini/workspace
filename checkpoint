@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Record local agent sessions without modifying their histories."""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+from collections import Counter
+from pathlib import Path
+import re
+import socket
+import sqlite3
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+HOME = Path.home()
+STATE = ROOT / '.checkpoint'
+
+
+def timestamp(value):
+    if not value:
+        return None
+    if isinstance(value, (int, float)):
+        return dt.datetime.fromtimestamp(value / (1000 if value > 10**11 else 1), dt.timezone.utc).isoformat()
+    return value
+
+
+def touched(calls):
+    """Sibling repos named by path in tool-call inputs, most used first. Chat text and tool output are not evidence."""
+    names = []
+    for p in ROOT.parent.iterdir():
+        try:
+            if p != ROOT and (p / '.git').exists():
+                names.append(p.name)
+        except PermissionError:
+            continue
+    names.sort(key=len, reverse=True)
+    if not names:
+        return []
+    bases = [f'{ROOT.parent}/']
+    if ROOT.parent.is_relative_to(HOME):
+        bases.append(f'~/{ROOT.parent.relative_to(HOME)}/')
+    # `../name` counts only after cd or -C: elsewhere it is usually a code import.
+    prefixes = '|'.join(list(map(re.escape, bases)) + [r'(?:cd|-C) +\.\./'])
+    pattern = re.compile(f"(?:{prefixes})({'|'.join(map(re.escape, names))})(?![\\w.-])")
+    # shortcut: a repo reached only by bare relative path after an earlier cd is counted once, via the cd.
+    return [name for name, _ in Counter(m for call in calls for m in pattern.findall(str(call))).most_common()]
+
+
+def record(agent, sid, name=None, cwd=None, created=None, updated=None, calls=()):
+    repo = None
+    if cwd:
+        directory = Path(cwd)
+        for parent in (directory, *directory.parents):
+            if (parent / '.git').exists():
+                if parent.parent.name == '.worktrees' and (parent.parent.parent / '.git').exists():
+                    parent = parent.parent.parent
+                repo = parent.name if parent != ROOT else None
+                break
+    return {'agent': agent, 'id': sid, 'name': name, 'directory': cwd,
+            'repo': repo,
+            'works_on': list(dict.fromkeys(([repo] if repo else []) + touched(calls))),
+            'started': timestamp(created), 'last_activity': timestamp(updated),
+            'machine': socket.gethostname(), 'state': 'unknown'}
+
+
+def database(path, query):
+    if not path.exists():
+        return []
+    with sqlite3.connect(f'file:{path}?mode=ro', uri=True) as db:
+        return db.execute(query).fetchall()
+
+
+def scan_codex():
+    base = Path(os.environ.get('CODEX_HOME', HOME / '.codex'))
+    result = {}
+    for path in (base / 'sessions').rglob('*.jsonl'):
+        try:
+            calls = []
+            with path.open() as f:
+                first = json.loads(f.readline())
+                for line in f:
+                    if '_call"' not in line:
+                        continue
+                    try:
+                        call = json.loads(line).get('payload') or {}
+                    except ValueError:
+                        continue
+                    if call.get('type') in ('function_call', 'custom_tool_call'):
+                        calls.append(call.get('arguments') or call.get('input'))
+            meta = first.get('payload', {})
+            sid = meta.get('id') or meta.get('session_id')
+            if first.get('type') == 'session_meta' and sid:
+                result[sid] = record('codex', sid, cwd=meta.get('cwd'), created=meta.get('timestamp'), updated=path.stat().st_mtime, calls=calls)
+        except (OSError, ValueError):
+            print(f'warning: could not read {path}', file=sys.stderr)
+    for path in sorted(base.glob('state_*.sqlite'))[-1:]:
+        for sid, name, cwd, created, updated in database(path, 'select id, title, cwd, created_at, updated_at from threads'):
+            works_on = result.get(sid, {}).get('works_on', [])
+            result[sid] = record('codex', sid, name, cwd, created, updated)
+            result[sid]['works_on'] = list(dict.fromkeys(result[sid]['works_on'] + works_on))
+    return list(result.values())
+
+
+def scan_claude():
+    base = Path(os.environ.get('CLAUDE_CONFIG_DIR', HOME / '.claude')) / 'projects'
+    result = []
+    for path in base.glob('*/*.jsonl'):
+        try:
+            cwd = created = updated = name = None
+            calls = []
+            with path.open() as f:
+                for line in f:
+                    try:
+                        item = json.loads(line)
+                    except ValueError:
+                        continue
+                    cwd = item.get('cwd') or cwd
+                    created = created or item.get('timestamp')
+                    updated = item.get('timestamp') or updated
+                    name = item.get('customTitle') or name
+                    content = (item.get('message') or {}).get('content')
+                    if isinstance(content, list):
+                        calls += [json.dumps(part.get('input')) for part in content if isinstance(part, dict) and part.get('type') == 'tool_use']
+            result.append(record('claude', path.stem, name, cwd, created, updated or path.stat().st_mtime, calls))
+        except OSError:
+            print(f'warning: could not read {path}', file=sys.stderr)
+    return result
+
+
+def scan_opencode():
+    base = Path(os.environ.get('XDG_DATA_HOME', HOME / '.local/share')) / 'opencode'
+    path = base / 'opencode.db'
+    calls = {}
+    if database(path, "select 1 from sqlite_master where name = 'part'"):
+        for sid, data in database(path, """select session_id, data from part where data like '%"type":"tool"%'"""):
+            calls.setdefault(sid, []).append(json.dumps((json.loads(data).get('state') or {}).get('input')))
+    return [record('opencode', sid, title, cwd, created, updated, calls.get(sid, ())) for sid, title, cwd, created, updated in database(path, 'select id, title, directory, time_created, time_updated from session where parent_id is null')]
+
+
+def current_session():
+    for agent, key in [('codex', 'CODEX_THREAD_ID'), ('claude', 'CLAUDE_SESSION_ID'), ('opencode', 'OPENCODE_SESSION_ID')]:
+        if os.environ.get(key):
+            return agent, os.environ[key]
+    # Claude records the CLI process ID and its current session in this directory.
+    pid = os.getppid()
+    while pid > 1:
+        path = Path(os.environ.get('CLAUDE_CONFIG_DIR', HOME / '.claude')) / 'sessions' / f'{pid}.json'
+        try:
+            return 'claude', json.loads(path.read_text())['sessionId']
+        except (OSError, ValueError, KeyError):
+            pass
+        try:
+            pid = int(Path(f'/proc/{pid}/status').read_text().split('PPid:\t', 1)[1].splitlines()[0])
+        except (OSError, ValueError, IndexError):
+            break
+    raise ValueError('Cannot identify the current session. Run this command from inside a supported agent session.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for command in ('take', 'list', 'close'):
+        sub.add_parser(command)
+    sub.add_parser('rename').add_argument('name')
+    args = parser.parse_args()
+    STATE.mkdir(mode=0o700, exist_ok=True)
+    with (STATE / 'lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        path = STATE / 'sessions.json'
+        entries = json.loads(path.read_text()) if path.exists() else []
+        entries = {(e['agent'], e['id']): e for e in entries}
+        ignored_path = STATE / 'ignored.json'
+        ignored = {tuple(key) for key in json.loads(ignored_path.read_text())} if ignored_path.exists() else set()
+        if args.command == 'list':
+            print('\t'.join(('STATE', 'AGENT', 'ID', 'NAME', 'REPO', 'WORKS ON', 'DIRECTORY', 'STARTED', 'LAST ACTIVITY', 'CLOSED')))
+            for e in sorted(entries.values(), key=lambda e: e.get('last_activity') or '', reverse=True):
+                e = {**e, 'works_on': ','.join(e.get('works_on') or [])}
+                print('\t'.join(str(e.get(k) or '-') for k in ('state', 'agent', 'id', 'name', 'repo', 'works_on', 'directory', 'started', 'last_activity', 'closed_at')))
+            return
+        if args.command == 'take':
+            for scan in (scan_codex, scan_claude, scan_opencode):
+                try:
+                    for item in scan():
+                        key = item['agent'], item['id']
+                        if key in ignored:
+                            continue
+                        previous = entries.get(key, {})
+                        item['name'] = previous.get('name') if previous.get('renamed') else item['name']
+                        item['renamed'] = previous.get('renamed', False)
+                        item['state'] = previous.get('state', 'unknown')
+                        item['closed_at'] = previous.get('closed_at')
+                        entries[key] = item
+                except (OSError, sqlite3.Error) as exc:
+                    print(f'warning: {scan.__name__}: {exc}', file=sys.stderr)
+            # Unknown projects cannot be grouped safely.
+            latest = {}
+            for key, entry in entries.items():
+                group = (entry['agent'], entry.get('repo')) if entry.get('repo') else key
+                if group not in latest or (entry.get('last_activity') or '', entry['id']) > (latest[group][1].get('last_activity') or '', latest[group][1]['id']):
+                    latest[group] = (key, entry)
+            entries = dict(latest.values())
+        else:
+            key = current_session()
+            if key not in entries:
+                raise ValueError('Current session is not in the checkpoint; run checkpoint take first.')
+            if args.command == 'rename':
+                entries[key]['name'] = args.name
+                entries[key]['renamed'] = True
+            else:
+                entries[key]['state'] = 'closed'
+                entries[key]['closed_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
+        fd, temp = tempfile.mkstemp(dir=STATE, prefix='.sessions-')
+        try:
+            with os.fdopen(fd, 'w') as f:
+                json.dump(list(entries.values()), f, indent=2, ensure_ascii=False)
+                f.write('\n')
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp, path)
+        finally:
+            if os.path.exists(temp):
+                os.unlink(temp)
+        print(f'{args.command}: {len(entries)} sessions in {path}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f'checkpoint: {exc}', file=sys.stderr)
+        sys.exit(1)
