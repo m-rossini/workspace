@@ -20,7 +20,6 @@
 #   so origin URLs stay github-style and catalogue matching keeps working.
 #   Empty = pull straight from github.
 perez@perez | dev | /home/perez/projetos | local | ALL |
-marco@perez | agent | /mnt/c/Users/marco | local-win | - |
 boyz@boyz | dev | /home/boyz/projetos | ssh | ALL |
 tengelmann@tengelmann | dev | /home/tengelmann/projetos | ssh | ALL |
 rossini@rossini | deploy | /home/rossini/projetos | ssh | workspace | boyz@boyz:/home/boyz/projetos

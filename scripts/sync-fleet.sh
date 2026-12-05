@@ -1,19 +1,23 @@
 #!/bin/bash
-# sync-fleet - Sync projects, skills and MCP across every machine in machines.txt.
+# sync-fleet - Sync agents, plugins, skills, MCP and projects across every
+# machine in machines.txt.
 #
 # Usage:
-#   sync-fleet.sh                 -> full sync (pulls clean repos, reports the rest)
-#   sync-fleet.sh --check         -> report only, no pulls/clones/copies
-#   sync-fleet.sh --non-interactive -> same as default (no prompts by design)
-#   sync-fleet.sh <machine...>    -> only these machines (match user@host substring)
+#   sync-fleet.sh                    -> full sync (pulls clean repos, reports the rest)
+#   sync-fleet.sh --check            -> report only, no installs/pulls/clones
+#   sync-fleet.sh --install-agents   -> install missing agent CLIs first
+#   sync-fleet.sh --non-interactive  -> same as default (no prompts by design)
+#   sync-fleet.sh <machine...>       -> only these machines (match user@host substring)
 #
 # What it does per machine (in order):
 #   1. workspace first: clone if missing, fast-forward pull if clean+behind.
-#      Workspace carries the skills/ and mcp/ sources, so it always goes first.
-#   2. skills: run workspace/scripts/sync-skills.sh there
-#      (Windows/marco: copy skill dirs, never symlinks Windows can't resolve).
-#   3. MCP: run workspace/scripts/sync-mcp-distribute.py there (add-only).
-#   4. projects: clone missing (dev: all catalogue; deploy: listed only),
+#      Workspace carries the scripts/ sources, so it always goes first.
+#   2. agents: with --install-agents, run workspace/scripts/install-agents.sh.
+#   3. plugins: run workspace/scripts/sync-plugins.sh (Ponytail).
+#   4. skills: run workspace/scripts/sync-skills.sh there
+#      (local-win targets: copy skill dirs, never symlinks Windows can't resolve).
+#   5. MCP: run workspace/scripts/sync-mcp-distribute.py there (add-only).
+#   6. projects: clone missing (dev: all catalogue; deploy: listed only),
 #      fast-forward pull clean+behind ones.
 #
 # Safety rules (same spirit as sync-repos.sh):
@@ -35,12 +39,14 @@ MACHINES_FILE="$REPO_DIR/machines.txt"
 CATALOGUE_FILE="$REPO_DIR/catalogue.txt"
 
 CHECK_ONLY=0
+INSTALL_AGENTS=0
 TARGETS=()
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
+    --install-agents) INSTALL_AGENTS=1 ;;
     --non-interactive|--yes|-y) ;; # default behaviour already; accepted for parity
-    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
     *) TARGETS+=("$arg") ;;
   esac
 done
@@ -218,7 +224,21 @@ sync_skills_remote() { # ssh machine: run its workspace copy of sync-skills.sh
   rexec "$uh" bash "$ws/scripts/sync-skills.sh" </dev/null 2>&1 | sed 's/^/    /' | head -n 15
 }
 
-sync_skills_win() { # marco: copy (never symlink - Windows apps can't resolve WSL targets)
+sync_agents_remote() { # ssh machine: install/update agent CLIs
+  local uh="$1" ws="$2"
+  echo "  [agents] installing/updating via official installers..."
+  if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would run $ws/scripts/install-agents.sh)"; return 0; fi
+  rexec "$uh" bash "$ws/scripts/install-agents.sh" </dev/null 2>&1 | sed 's/^/    /' | head -n 30
+}
+
+sync_plugins_remote() { # ssh machine: install/refresh the Ponytail plugin
+  local uh="$1" ws="$2"
+  echo "  [plugins] syncing Ponytail..."
+  if [ "$CHECK_ONLY" -eq 1 ]; then echo "    (would run $ws/scripts/sync-plugins.sh)"; return 0; fi
+  rexec "$uh" bash "$ws/scripts/sync-plugins.sh" </dev/null 2>&1 | sed 's/^/    /' | head -n 20
+}
+
+sync_skills_win() { # local-win: copy (never symlink - Windows apps can't resolve WSL targets)
   local winroot="$1"
   local changed=0
   for agent in ".claude" ".codex"; do
@@ -340,17 +360,22 @@ LANMIRROR
     sync_repo_at "$uh" "$ws" "workspace" || true
   fi
 
-  # 2+3. skills + mcp (workspace scripts are the canonical implementation)
+  # 2-5. agents, plugins, skills, mcp (workspace scripts are canonical)
   if [ "$transport" = "local-win" ]; then
+    echo "  [agents/plugins] skipped (local-win target)"
     sync_skills_win "$root"
     sync_mcp_win "$root"
   else
     # remote workspace must exist now (cloned above or pre-existing)
     if [ "$(repo_state "$uh" "$ws" | cut -d' ' -f1)" != "MISSING" ]; then
+      if [ "$INSTALL_AGENTS" -eq 1 ]; then
+        sync_agents_remote "$uh" "$ws"
+      fi
+      sync_plugins_remote "$uh" "$ws"
       sync_skills_remote "$uh" "$ws"
       sync_mcp_remote "$uh" "$ws"
     else
-      echo "  [skills/mcp] skipped (no workspace)"
+      echo "  [agents/plugins/skills/mcp] skipped (no workspace)"
     fi
   fi
 

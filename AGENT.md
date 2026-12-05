@@ -16,6 +16,8 @@ this repo", so the tree works wherever it is cloned.
 - Skills: `skills/` in this repo (canonical). `skills/synced/` is a generated
   cache — never edit it, never treat it as source.
 - MCP servers: `mcp/servers.json` in this repo (canonical).
+- Agent CLIs and the Ponytail plugin are per-machine *targets*, installed by
+  `scripts/install-agents.sh` and `scripts/sync-plugins.sh`.
 - Agent machines (`~/.claude/skills/`, `~/.codex/skills/`, `~/.config/opencode/…`)
   are *targets*, synced from here via `scripts/sync-skills.sh` and
   `scripts/sync-mcp-distribute.py` (add-only, never overwrites existing entries).
@@ -31,11 +33,14 @@ All scripts resolve paths from their own location; run them from this repo.
 | "sync repos non-interactive" | `./scripts/sync-repos.sh --non-interactive` (safe pulls only, pushes skipped) |
 | "sync repo `<name>`" | `./scripts/sync-repos.sh <name>` |
 | "scan new projects" | `./scripts/scan-new-projects.sh [--check]` (find untracked sibling dirs, ask to add; `.sync-ignore` remembers no) |
-| "full sync" | `./ai-sync --non-interactive` (skills + MCP distribute (one-way hub → agents) + repos; never collects) |
+| "install agents" / "update agents" | `./scripts/install-agents.sh [--check] [--upgrade]` (official installers) |
+| "sync plugins" / "install ponytail" | `./scripts/sync-plugins.sh [--check]` (Claude, Codex, OpenCode) |
+| "full sync" | `./ai-sync --non-interactive` (agents + skills + plugins + MCP distribute + repos; never collects) |
 | "sync skill(s) [`<name>`]" | `./scripts/sync-skills.sh [<name>]` |
 | "sync MCP" / "distribute MCP [`<name>`]" | `./scripts/sync-mcp-distribute.py [<name>]` (one-way hub `mcp/servers.json` → agents, add-only) |
 | "collect MCP" | `./scripts/sync-mcp-collect.py` (REVERSE agents → hub, direct ask only, never part of sync) |
 | "remove MCP `<name>`" | `./scripts/sync-mcp-remove.py <name>` (servers.json + all agent configs) |
+| "sync fleet" | `./scripts/sync-fleet.sh [--check] [--install-agents]` (all machines in `machines.txt`) |
 
 ## MCP servers — use these first
 
@@ -56,6 +61,29 @@ Available servers (`mcp/servers.json` is canonical):
 | `futebol-api` | International football data |
 | `playwright` | Browser automation |
 
+## Ponytail — default coding mode
+
+Every fleet machine installs the [Ponytail](https://github.com/DietrichGebert/ponytail)
+plugin for Claude Code, Codex, and OpenCode. It injects the lazy-senior-dev
+ruleset every turn and makes agents build the smallest complete change.
+
+- Level: `full` by default. Switch with `/ponytail lite|full|ultra|off` where
+  the host exposes the command; say "stop ponytail" / "normal mode" to turn it
+  off for the session.
+- Deliberate shortcuts get a `shortcut: <limit>, <when to upgrade>` comment so
+  they are visible later.
+- Never cut: validation at trust boundaries, error handling, security,
+  accessibility, tests the change needs, or anything the user asked for.
+- If the plugin is not active yet (Codex hooks not trusted, Node missing), apply
+  the compact rules manually: reuse existing code first; prefer the standard
+  library, platform features, and installed dependencies; no unrequested
+  abstraction, option, dependency, or boilerplate; smallest working diff; one
+  test for non-trivial logic; finish the callers and tests the change breaks.
+
+Install or check it with `./scripts/install-agents.sh` and
+`./scripts/sync-plugins.sh`; across the fleet use
+`./scripts/sync-fleet.sh --install-agents`.
+
 ## Keep-everything-on-latest
 
 - Before starting work in any sibling repo, run `./scripts/sync-repos.sh --check`
@@ -64,7 +92,7 @@ Available servers (`mcp/servers.json` is canonical):
   non-fast-forward, never resets, and never pushes without an explicit yes.
   Dirty/diverged repos are reported for manual handling.
 - `./ai-sync` (interactive) or `./ai-sync --non-interactive` runs the full hub
-  sync: skills + MCP collect + MCP distribute + repos.
+  sync: agents + skills + plugins + MCP distribute + repos.
 
 ## Skill trigger guide
 
