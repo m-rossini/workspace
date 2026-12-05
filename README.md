@@ -91,3 +91,29 @@ under `[tui]` in your user Codex config. Restart Codex to load the provider.
 The footer shows the directory, Git branch and worktree, date and time, model,
 context, tokens, cache, tracked line changes against HEAD, and available cost
 and usage limits. Codex's provider snapshot has no session start timestamp.
+
+## Session checkpoints
+
+Run `./checkpoint take` to collect locally discoverable Codex, Claude Code, and
+OpenCode sessions into the private, git-ignored `.checkpoint/sessions.json`.
+For each identified project and agent, it keeps only the most recently active
+session. Sessions with an unknown project stay separate. The `WORKS ON` column
+lists the sibling repos a session's tool calls named by path, most used first,
+so a session launched from the hub still shows where it worked. Older conversations
+remain in the agents' own histories while those histories are retained.
+Run `./checkpoint list` to display saved IDs, names, directories, timestamps,
+and states. Use the agent's resume command with the ID to recover a session.
+The directory is the agent's launch directory; the target repo can be unknown
+when the agent was started in the hub.
+
+From within a supported agent session, `./checkpoint rename "name"` changes
+its checkpoint name and `./checkpoint close` marks it closed. Neither command
+terminates a session. Run `take` first; it preserves names and closed states.
+A newly discovered session has an unknown state: history alone cannot tell
+whether it ended normally or was interrupted. The checkpoint is not a backup
+of transcripts or uncommitted changes.
+
+Current-session detection uses `CODEX_THREAD_ID` for Codex, Claude's process
+session record (or `CLAUDE_SESSION_ID`), and `OPENCODE_SESSION_ID` for
+OpenCode when supplied by its environment. If the agent does not expose its
+session ID, rename and close report an error rather than affect another session.

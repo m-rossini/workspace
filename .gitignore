@@ -3,3 +3,6 @@ skills/synced/
 
 # Local backups written by scripts/sync-mcp-*.py
 *.bak.*
+
+# Per-machine session checkpoints
+.checkpoint/
