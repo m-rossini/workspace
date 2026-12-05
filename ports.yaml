@@ -1,0 +1,83 @@
+# workspace/ports.yaml — single source of truth for host port allocation.
+#
+# Rules enforced by scripts/gen-ports-mk.py:
+#   1. No two services anywhere share a host port.
+#   2. No sequential ports across DIFFERENT projects (project A uses N -> B
+#      cannot use N-1, N, N+1). Same-project sequential is allowed but warned.
+#   3. Standard service ports get priority; a later project moves if taken.
+#   4. OneGoodArea declares first and owns its ports. Everyone else packs around.
+#
+# Edit this file, then run: python3 scripts/gen-ports-mk.py
+# Never edit ports.mk by hand.
+
+# Priority order for allocation. Earlier wins on a contested port.
+priority:
+  - onegoodarea
+  - internacional-futebol
+  - mroffice
+  - sysdyn
+  - spotdata
+  - hextide
+
+projects:
+  # ─── OneGoodArea — priority anchor, explicit values ───
+  onegoodarea:
+    services:
+      web: 3000
+      grafana: 3001
+      local-events: 4319
+      api: 8080
+      pgadmin: 8888
+      mailhog-smtp: 1025
+      mailhog-ui: 8025
+      stripe-mock: 12111
+      jaeger: 16686
+      jaeger-otlp: 4318
+      postgres: 55432
+      neon-proxy: 55433
+
+  # ─── International Football — explicit ───
+  internacional-futebol:
+    services:
+      nginx: 80
+      debug: 5678
+      web: 7500
+      api: 7531
+      mcp: 7532
+
+  # ─── mroffice — nextcloud moved off OGA's 8080 ───
+  mroffice:
+    services:
+      pgadmin: 5050
+      paperless: 8000
+      nextcloud: 8002
+      nextcloud-apache: 8003
+
+  # ─── sysdyn — vite demo ───
+  sysdyn:
+    services:
+      demo: 5173
+
+  # ─── spotdata — moved off OGA pgadmin's 8888 (gap keeps 8889-8890 free) ───
+  spotdata:
+    services:
+      web: 8890
+
+  # ─── hextide — game server, no neighbours ───
+  hextide:
+    services:
+      web: 8377
+
+  # ─── No exposed host ports yet; add a `services:` map when they do ───
+  bns: {}
+  photo_pipeline: {}
+  toejam_and_earl: {}
+  international_results: {}
+  oracle_oci: {}
+  genealogy: {}
+  health_fitness: {}
+  the_book: {}
+  video_pipeline: {}
+  wifi: {}
+  f1_timing: {}
+  simple_radar: {}
