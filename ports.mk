@@ -36,3 +36,6 @@ SPOTDATA_PORT_WEB := 8890
 
 # hextide
 HEXTIDE_PORT_WEB := 8377
+
+# tiny-world
+TINY_WORLD_PORT_WEB := 4180
