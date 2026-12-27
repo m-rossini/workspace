@@ -68,6 +68,11 @@ projects:
     services:
       web: 8377
 
+  # ─── tiny-world — static game server ───
+  tiny-world:
+    services:
+      web: 4180
+
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}
   photo_pipeline: {}
