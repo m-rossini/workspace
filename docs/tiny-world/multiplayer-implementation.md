@@ -59,7 +59,7 @@ make demo STAGE=1
 | --- | --- |
 | `game/src/main.js`, `found.js`, `link.js`, `worker.js` | Put the mode choice ahead of the existing start screen. Keep the browser simulation and saves for solo. Give multiplayer a connection to the shared world and reuse the map and crown list. |
 | `game/core/` | Reuse the simulation, orders, court, trade and diplomacy rules. Separate who controls a crown from whose information is on screen. Today the special player value `w.me` affects AI decisions, trade and private records. Test those changes with the two players swapped. |
-| Proposed `server/` | Run one authoritative simulation per world in Node.js. Accept decisions only from the current controller. Send each player their own view over WebSocket. Persist worlds, ownership and confirmed decisions in PostgreSQL from Stage 2. |
+| Proposed `server/` | Run one authoritative simulation per world in Node.js. Accept decisions only from the current controller. Send each player their own view over WebSocket. Persist worlds, ownership and confirmed decisions in PostgreSQL from Stage 2. Store personal governors and their learning history in the server database, linked to their owners' accounts. |
 | `compose.yaml`, `nginx.conf`, `make/` and tests | Extend the existing launcher and web entry point. Package the game, server, storage and repeatable trials together. Keep the downloadable solo game independent. |
 
 ## Playable stages
@@ -119,6 +119,8 @@ make demo STAGE=1
 **Try it.** Take the same prepared grain request twice with a limited surplus. Leave A under a defensive profile, then under a negotiating profile in a fresh copy. B stays online. Change A's authority to essential care before a new long-term offer, disconnect and return.
 
 **Pass when** the defensive AI protects the stated reserve and the negotiator proposes a smaller shipment in this scenario. Essential care defers the new long-term commitment. The briefing explains the choices. A change of instructions leaves earlier agreements intact.
+
+**Test server storage.** Save A's governor settings, close the browser and restart the server. Sign in as A on a fresh device and resume the crown. The server must restore the saved settings without any local save or import. B must have no access to A's governor. When [learning across campaigns](../../kb/tiny-world/multiplayer.md#what-your-governor-remembers-q5) is available, repeat with a learned preference in a new world. Verify that the preference survives and the old world's private facts stay behind.
 
 ### 8. Reconcile the score
 

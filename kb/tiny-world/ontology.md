@@ -44,7 +44,8 @@ Play mode, shared world and reservation describe the [accepted design for starti
 | Shared world | A campaign with its own crowns, economy, clock and history. Its creator chooses an immediate or scheduled start and whether time pauses or slows when no humans are connected. |
 | Reservation | A claim on a crown before a scheduled start. It protects the player's choice while they are away and becomes a reign when the campaign starts. |
 | Owner | The human who claimed a crown in a world. Ownership lasts across disconnects. An unclaimed crown has an independent AI ruler. |
-| AI representative | Governs a claimed crown while its owner is away. The owner sets its **authority** over decisions and the **personality** that guides its choices. |
+| Personal AI governor | Represents an absent owner. The server database stores the governor and its [learned preferences](multiplayer.md#what-your-governor-remembers-q5) across campaigns. The owner's account identifies the governor. The owner sets its **authority** and **personality** for each crown. |
+| World knowledge | Facts and relationships specific to a campaign. A governor learns these separately in each world. |
 | Reign | Begins when the campaign starts or the owner claims the crown, whichever comes later. It lasts until release and can span several sessions and periods of AI control. |
 | Play session | A period of direct human control in one world. Reconnecting after an absence starts another session in the same reign. |
 | Score | An account of results during a reign. Human and AI decisions earn separate scores. Their sum is the combined score. |

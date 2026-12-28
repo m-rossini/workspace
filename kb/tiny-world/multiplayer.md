@@ -21,6 +21,7 @@ Local saves and shared campaigns stay separate. Switching to Single-player leave
 | Q2. Time | Once the campaign starts, time runs normally with at least one human ruler connected. At creation, the creator chooses whether the world pauses or slows with nobody online. |
 | Q3. Delegation | AI governs for absent players. Each player chooses their AI's authority and personality on joining and can change them at any time. |
 | Q4. Scoring | Keep human and AI points separate and show both alongside their combined total. Record player, crown and connection history to support statistics. |
+| Q5. Learning | Let governors learn from experience and test new strategies before considering generative AI. Distinguish general training, knowledge of a world and the owner's preferences. |
 
 If 80 people have claimed crowns and 15 are online, 15 rule directly, AI governs 65 on behalf of their owners, and 38 crowns are open to newcomers.
 
@@ -142,6 +143,16 @@ Suppose a neighbour requests grain just before a poor harvest. The crown has a s
 For example, **defensive at home and flexible abroad** combines strong defensive and negotiating tendencies. The AI protects the owner's food reserve first, then negotiates over the surplus. If the owner chose essential care, it holds the offer for them. The return briefing explains which instruction decided the outcome.
 
 The styles work with the game's existing economy and borders. Aggressive play can involve commercial pressure today. Battles and conquest remain outside the first multiplayer release.
+
+#### What your governor remembers (Q5)
+
+**The server database stores your personal AI governor, its settings and what it learns.** Your multiplayer account identifies you as the owner. The browser keeps no permanent copy. Sign in from any device to use the same governor across campaigns, even after a server restart. You keep your governor when you release a crown. Offline single-player keeps its existing local saves.
+
+- **Personal experience** comes from your choices, corrections and the results of decisions made on your behalf. The governor can learn which strategies tend to suit you across campaigns. Your current instructions and authority limits always take priority.
+- **World knowledge** stays in the campaign where it arose. Each kingdom has its own supplies, promises, trade routes and relationships. Private information from one world cannot influence play in another.
+- **General training** lets AI rulers try new strategies in simulated campaigns. The proposed fairness rule keeps the same general AI version throughout each competitive campaign.
+
+For example, if you repeatedly turn down profitable grain sales to protect winter reserves, your governor can learn to favour a larger buffer in future kingdoms. It must assess each kingdom's actual stores and harvest prospects afresh. A neighbour's broken promise in one world has no bearing on trust in another.
 
 ### 3.5 The creator chooses the clock when everyone leaves (Q2)
 
