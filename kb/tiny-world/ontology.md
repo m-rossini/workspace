@@ -34,9 +34,9 @@ This ontology describes the medieval kingdom game covered by the [Tiny World kno
 
 For example, a crown promises to deliver yarn to another kingdom. A third crown closes a border along the route. If the shipment fails to arrive, weavers may run short of yarn and the buyer may lose trust in the seller. One interruption can affect both a local market and relations between kingdoms.
 
-## Proposed multiplayer concepts
+## Multiplayer design concepts
 
-These terms belong to the [human multiplayer proposal](multiplayer.md). They describe a possible extension to the current game.
+Play mode, shared world and reservation describe the [accepted design for starting Tiny World](multiplayer.md#starting-tiny-world). The [multiplayer proposal](multiplayer.md) explains how the other concepts relate to play after launch.
 
 | Concept | Relationships |
 | --- | --- |

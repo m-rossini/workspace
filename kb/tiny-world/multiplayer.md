@@ -4,10 +4,12 @@ Design proposal for the [Tiny World knowledge base](README.md) and its [ontology
 
 ## 1. Overview
 
-**Choose Single-player or Multiplayer when opening Tiny World.**
+### Starting Tiny World
+
+**Accepted design.** Choose Single-player or Multiplayer when opening Tiny World.
 
 - **Single-player** keeps the current simulation. Start a game or load an existing local save, set the speed and pause whenever you like. No account or network connection is needed.
-- **Multiplayer** lets you create a public world, join one or return to your crown. The creator can start immediately or schedule a start that everyone can see. Anyone can claim a free crown, even years into a campaign. A world can grow from one human ruler to 118 without restarting.
+- **Multiplayer** offers **Create a world**, **Join a world** and **My worlds**. Creators can start immediately or schedule a start. The directory shows the start time, world status, human rulers and free crowns. Players can reserve a crown before launch. The world starts automatically at the scheduled time, even if its creator is away. Anyone can still claim a free crown years into the campaign.
 
 Local saves and shared campaigns stay separate. Switching to Single-player leaves the shared world and preserves your crown there. You can keep playing alone even when the multiplayer service is unavailable.
 
@@ -82,7 +84,7 @@ Early arrivals also get first choice of kingdoms. Show newcomers what they are i
 3. **Choose.** Show the full list and map, with optional filters for human neighbours, trade partners and difficulty. Give a public briefing on land, population, food security, financial health and obligations. Keep private letters and exact plans confidential. If two people select the same crown, confirm it for one and immediately offer the other player the updated list.
 4. **Take over.** Choose the AI's authority and personality for absences. In a world already under way, inherit the current treasury, shortages, roads, border policies, trade obligations and reputation. Present a concise briefing on urgent decisions, recent events and the next deadline. Joining never rewinds the world or cancels a shipment.
 
-**Proposed rule for scheduled worlds.** Players can reserve a crown and set up their AI before the start. They can leave and come back without losing the reservation. While waiting, the calendar stays still, orders are closed and nobody earns points or playtime.
+**Scheduled worlds.** Players can reserve a crown and set up their AI before the start. They can leave and come back without losing the reservation. While waiting, the calendar stays still, orders are closed and nobody earns points or playtime.
 
 At the scheduled time the world starts automatically, even if the creator is away. Owners present in the waiting room take control. AI represents absent owners. If nobody is present, the world starts paused or at reduced speed according to the creator's choice. A later arrival can resume a paused world. An early arrival cannot start a scheduled one.
 
