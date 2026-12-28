@@ -238,6 +238,8 @@ Three rules matter most when people act at the same time.
 
 ## 6. Delivery proposal and tests
 
+The [staged implementation plan](../../docs/tiny-world/multiplayer-implementation.md) tracks ten playable builds and how to try each one. The four trials below assess the results at increasing scale.
+
 Start with the smallest experience that proves the value of another human ruler. Two strangers should be able to meet through a shortage, make an agreement, leave at different times and return to the same outcome.
 
 Check both entry paths in the first trial.
@@ -246,7 +248,7 @@ Check both entry paths in the first trial.
 - **Multiplayer.** Try immediate and scheduled starts. Compare the same start from two time zones, reserve a crown and leave before launch. Verify no early progress and a single start with the creator absent, both with another owner present and with nobody present under each clock policy.
 - **Reconnection.** Interrupt a deal before and after acceptance. Try a brief interruption, repeated failed attempts, a return to a full world and a device switch. Verify one ruler at a time, the correct AI decisions and scores, and exactly one disconnect and return per confirmed absence.
 
-| Stage | What to demonstrate | Evidence needed to move on |
+| Trial | What to demonstrate | Evidence needed to move on |
 | --- | --- | --- |
 | 1. Two human rulers | Create a world, join it in progress, claim distinct crowns and complete a human-initiated deal. Contest the same crown and reconnect during acceptance. | No duplicate ownership, payments or points. Both parties agree on the terms and result. The original offline game still works. |
 | 2. Small public world | Invite 8–12 testers while keeping all free crowns selectable. Try all three AI authority choices, contrasting personalities, a third-party border closure and both clock policies in separate worlds. | Players can explain the AI's choices, change them and reconcile their three scores. No crown becomes available through a disconnect. |

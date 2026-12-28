@@ -1,0 +1,153 @@
+# Tiny World multiplayer implementation plan
+
+**Proposal · 0 of 10 stages delivered.** The first build should let you play two crowns in one economy on one computer. Each later build adds something you can try in the game. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+
+## Progress
+
+| Stage | What you can demonstrate | Tested build | Your verdict |
+| --- | --- | --- | --- |
+| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | Pending | — |
+| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | Pending | — |
+| [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
+| [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
+| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
+| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
+| [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
+| [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
+| [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
+| [10](#10-fill-a-world) | Fill all 118 seats, recover after a mass reconnect and run a second world | Pending | — |
+
+Replace **Pending** with a tested build reference and its evidence only once the walkthrough passes. Record your verdict separately as **Accepted** or **Needs work**, with the failing step. Approval of the design is separate from acceptance of a running build.
+
+## What works today
+
+The baseline is [Tiny World at 0f22ebd](https://github.com/ptengelmann/tiny-world/tree/0f22ebd673b33f59c495d79bde0a78ce87306a8e). Open `game/index.html` in Chrome. The two solo openings are **Start a nation from nothing** and **Join a world already under way**. The second opens the local list of 118 crowns. The proposed mode choice comes before both.
+
+To repeat the current kingdom checks from the Tiny World repository with Node.js and a shell, use a temporary save.
+
+```sh
+sample=$(mktemp -d) &&
+node game/test/start.js "$sample/opening.world" 0 &&
+node game/test/same.js "$sample/opening.world" 3 &&
+node game/test/border.js "$sample/opening.world" &&
+node game/test/start.js "$sample/month1.world" 1 &&
+node game/test/word.js "$sample/month1.world"
+```
+
+Check the printed result as well as the exit status. Save continuity should say `the same after 3 months`. The border check should end with `all well bad numbers false`. The diplomacy check covers promises, refunds, gifts and reopening a border.
+
+**Baseline finding.** These checks passed with the saves above. Running `node game/test/word.js "$sample/opening.world"` instead produced `WRONG and in time they open it again after -1 months`. The AI did not reopen the border within 45 months. With the one-month save it reopened after 43 months. Keep both cases visible and investigate the timing separately from tests of a human choosing to reopen a border.
+
+## How you will run each delivery
+
+**Proposed from Stage 1.** Each delivery includes the tested Tiny World revision, a copyable command, a link to the running game, test accounts, expected results and any known limitations. The example below is a new target to build in Stage 1. Today the existing `make up` serves the solo game.
+
+```sh
+make demo STAGE=1
+```
+
+1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. Change the number to run any delivered scenario. The number selects the test world within that build. The recorded revision identifies the exact version.
+2. Open the printed link in a normal window as A and a private window as B. Use a separate browser profile for C when needed. One person can run every local walkthrough. A second person can take B.
+3. The local demo shows the stage number, build revision and a log of confirmed actions for the current player. **New test world** repeats the same starting conditions in a separate world. **Hold calendar** and **Advance one month** let you inspect results without waiting hours. Scheduled starts and connection timeouts use real time.
+4. Use `make demo-stop` to stop the demo. Starting it again preserves shared progress from Stage 2 onward. Keep demo accounts, forced interruptions and clock controls confined to local test worlds.
+
+**Every build must still pass the previous walkthroughs.** Open the offline game in the same browser profile and at the same location as its earlier save. Resume it, pause, change speed, save and reopen. Check both solo openings in a separate test profile. A server outage must leave solo play usable. If a stage fails, record the failing action and keep the previous working build available.
+
+## Where the work goes
+
+| Area in Tiny World | Change |
+| --- | --- |
+| `game/src/main.js`, `found.js`, `link.js`, `worker.js` | Put the mode choice ahead of the existing start screen. Keep the browser simulation and saves for solo. Give multiplayer a connection to the shared world and reuse the map and crown list. |
+| `game/core/` | Reuse the simulation, orders, court, trade and diplomacy rules. Separate who controls a crown from whose information is on screen. Today the special player value `w.me` affects AI decisions, trade and private records. Test those changes with the two players swapped. |
+| Proposed `server/` | Run one authoritative simulation per world in Node.js. Accept decisions only from the current controller. Send each player their own view over WebSocket. Persist worlds, ownership and confirmed decisions in PostgreSQL from Stage 2. |
+| `compose.yaml`, `nginx.conf`, `make/` and tests | Extend the existing launcher and web entry point. Package the game, server, storage and repeatable trials together. Keep the downloadable solo game independent. |
+
+## Playable stages
+
+### 1. Two rulers, one world
+
+**Build.** Deliver the mode choice and one live, established world. Give A and B different crowns with enough silver for the trial. Let the AI run the other 116. Start with the map, clock, exact treasury balances and the existing gift action. Hide unsupported multiplayer orders. This first trial can start fresh after a server restart.
+
+**Try it.** Open A and B. Hold the demo calendar still. Send 100 silver from A to B, then 40 back. Advance one month. Stop the demo and open the offline game.
+
+**Pass when** A is down 60 and B is up 60 before the month advances, both see exactly two transfers and then the same new month, and the offline save still opens. Neither player can spend from the other's treasury.
+
+### 2. Create, join and return
+
+**Build.** Add persistent test identities, **Create a world**, **Join a world** and **My worlds**. Support **Start now**, one crown per account per world and late entry into any free crown. Save confirmed progress. Give absent owners default AI cover and pause when empty until Stage 3 adds the second policy.
+
+**Try it.** A creates a world. After a month, B and C select the same free crown from their open lists. Confirm both choices. Have the unsuccessful player pick another crown. A sends a gift, leaves, then stops and restarts the demo. Resume as A.
+
+**Pass when** exactly one claimant gets the disputed crown, 115 remain free after three claims, A's crown stays reserved, and the date, owners and gift survive the restart. B and C inherit the running world at its current date.
+
+### 3. Schedule a start
+
+**Build.** Add the public schedule, local date, time zone, countdown, owner and free-crown counts, advance reservations and both empty-world policies. A scheduled world has no orders, points or playtime before launch.
+
+**Try it.** A schedules a start two minutes ahead. B checks the displayed time in a second time zone, reserves a crown, leaves and comes back. A leaves before launch. Repeat with nobody present, once with **Pause** and once with **Slow**. Observe from the directory for one minute. For this trial only, run one month every 15 seconds at normal speed and every 60 seconds at slow speed.
+
+**Pass when** the reservation survives, both viewers see the same instant, and the world starts once on time without A. In the first minute the world advances four months with B present, zero when empty on **Pause** and one when empty on **Slow**. The first ruler to enter restores normal speed without a jump in the calendar.
+
+### 4. Disconnect and reconnect
+
+**Build.** Add automatic retries, an explicit control indicator, AI handover, a return briefing and confirmed device transfer. Record joins, departures, recoveries and control changes now so later statistics have a history.
+
+**Try it.** With B online, use the demo to cut A's connection just after a gift is accepted but before A sees the reply. Wait for AI control, reconnect and inspect the receipt. Repeat with a brief interruption, then transfer A to another device or profile. Finally disconnect both rulers.
+
+**Pass when** there is one payment, one confirmed absence and one return for the long interruption. A brief recovery adds no absence. Only one device can issue orders. B keeps playing throughout A's absence. When both leave, the selected clock policy applies.
+
+### 5. Govern your own kingdom
+
+**Build.** Extend shared play to the existing economy, crown accounts, domestic orders, dukes, trade controls and forecasts. Apply the same rules to both players. The current game gives the solo ruler special treatment when merchants decide what to sell abroad. Check how that affects supply when several crowns use the rule together.
+
+**Try it.** Use two neighbouring kingdoms with an active trade route. A previews a training order, then confirms it. B closes the border for a month and reopens it. Swap the two players in a fresh copy and repeat.
+
+**Pass when** previewing spends nothing, only A pays for A's order, and B cannot see A's draft or private accounts. Both see trade stop and resume on the prepared route. Changing which player created the world confers no trade advantage.
+
+### 6. Negotiate a shipment
+
+**Build.** Let humans initiate, counter, accept and decline supply requests. Reuse the existing movement, payment, trust and refund rules. Prepare a shortage, two suppliers and a route with no alternative crossing for the blocked case.
+
+**Try it.** A asks B and C for grain. B counters. A accepts B's terms and disconnects during confirmation. C tries to accept the old request. Reconnect A and advance to delivery. Repeat in a fresh world and close the crossing through the deadline.
+
+**Pass when** only B wins, both sides agree on quantity and price, and the advance and final payment add up to the agreed amount for the delivered goods. The blocked case reports the shortfall and correct refund once. Nobody needs to wait for a random AI decision.
+
+### 7. Choose your AI
+
+**Build.** At joining and during play, let owners choose **Govern within instructions**, **Full authority** or **Essential care**. Offer custom aggressive, defensive, economic, ceding and negotiating tendencies alongside historically inspired presets. Record the reason for each decision.
+
+**Try it.** Take the same prepared grain request twice with a limited surplus. Leave A under a defensive profile, then under a negotiating profile in a fresh copy. B stays online. Change A's authority to essential care before a new long-term offer, disconnect and return.
+
+**Pass when** the defensive AI protects the stated reserve and the negotiator proposes a smaller shipment in this scenario. Essential care defers the new long-term commitment. The briefing explains the choices. A change of instructions leaves earlier agreements intact.
+
+### 8. Reconcile the score
+
+**Build.** Show session history, active and connected time, AI control, and scores by player, crown and world. Link each award to its result and decision maker. Keep source addresses in restricted connection records with a defined retention period. Use the account for identity.
+
+**Try it.** Run the prepared scoring example. A agrees a deal, disconnects once, and the AI saves the shipment. Reconnect and refresh the report twice. Compare A's report, the public standings and the local operator view. Leave and return to the same crown.
+
+**Pass when** the example shows **4 human + 6 AI = 10 combined** before and after refresh. The first absence counts once. A later confirmed departure and return count separately. Waiting time earns nothing. The operator can trace the player, address, world and crown. Players cannot see addresses. The example weights are for testing.
+
+### 9. Play over the internet
+
+**Build.** Deliver the same build locally and at a test URL with real sign-in, private player views, recovery after a server outage and a visible connection status. Exclude the local demo controls and accounts from the hosted game. Show the connection data notice before sign-in. Run the two-account check before a pilot with 8–12 people.
+
+**Try it.** Use a laptop on Wi-Fi and a phone on mobile data with different accounts. Join a scheduled world, exchange a request and resume the same crown from the other network. Repeat on the local build with a server restart immediately after a confirmed deal.
+
+**Pass when** the two devices see the same terms, the creator can leave, and the deal survives recovery exactly once. Check that another player cannot read private letters or operate the demo controls. Record the separate pilot results, including failed joins, returns and disputed deals.
+
+### 10. Fill a world
+
+**Build.** Include a local load test with simulated rulers that join, place orders, request forecasts and reconnect through the same game interface. Provide a report for each load level, including the hardware used. Support multiple independent worlds and voluntary crown release.
+
+**Try it.** Take one crown and select **32**, **64**, then **118** total connected rulers. At full occupancy the other 117 are simulated. Try joining as a newcomer, reconnect as the owner, disconnect everyone and bring them back together. Create a second world and claim the same named crown there. Release one seat in the first world for a successor.
+
+**Pass when** a full world admits returning owners, a new claim requires a free seat, and each world retains its own clock, economy and history. The successor inherits obligations while the previous owner keeps their points. Reconcile orders, payments and scores after recovery. Stop at the highest level that passes and publish the measured limit.
+
+**Proposed performance targets.** At each sustained load, acknowledge at least 95% of ordinary orders within two seconds and restore a normal returning player's view within ten seconds. Measure mass recovery separately. Report real human participation separately from simulated load. A test with 117 simulated players does not establish capacity for 118 people.
+
+## Delivery and review
+
+Use one feature branch per stage in `ptengelmann/tiny-world`, starting with `feat/multiplayer-01`. Commit the playable change, tests and run instructions together. Keep this tracker in the workspace hub. Publish branches and merge through pull requests after approval.
+
+For each build, record the revision, command or URL, a short walkthrough, checks run, results and known failures. Rebuild the kingdom game with `cd game && npm run build` after source changes. Run the kingdom checks above, the new stage checks and earlier scenarios. The root `npm test` covers the older village game. Run it separately. Keep the last working demo available while correcting a failed stage.
