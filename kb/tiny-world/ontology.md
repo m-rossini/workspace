@@ -40,8 +40,11 @@ These terms belong to the [human multiplayer proposal](multiplayer.md). They des
 
 | Concept | Relationships |
 | --- | --- |
-| World | A shared campaign with its own crowns, economy, clock and history. Its creator chooses whether time pauses or slows when no humans are connected. |
+| Play mode | Single-player continues a local game under one player's control. Multiplayer connects human rulers to a shared world. |
+| Shared world | A campaign with its own crowns, economy, clock and history. Its creator chooses an immediate or scheduled start and whether time pauses or slows when no humans are connected. |
+| Reservation | A claim on a crown before a scheduled start. It protects the player's choice while they are away and becomes a reign when the campaign starts. |
 | Owner | The human who claimed a crown in a world. Ownership lasts across disconnects. An unclaimed crown has an independent AI ruler. |
 | AI representative | Governs a claimed crown while its owner is away. The owner sets its **authority** over decisions and the **personality** that guides its choices. |
-| Reign | The period from claiming a crown to releasing it. It can span many connected sessions and periods of AI control. |
+| Reign | Begins when the campaign starts or the owner claims the crown, whichever comes later. It lasts until release and can span several sessions and periods of AI control. |
+| Play session | A period of direct human control in one world. Reconnecting after an absence starts another session in the same reign. |
 | Score | An account of results during a reign. Human and AI decisions earn separate scores. Their sum is the combined score. |

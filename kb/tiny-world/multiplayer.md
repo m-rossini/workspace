@@ -4,14 +4,19 @@ Design proposal for the [Tiny World knowledge base](README.md) and its [ontology
 
 ## 1. Overview
 
-**Let a player create a public world, choose a crown and start playing immediately.** Anyone can join later and choose any remaining unclaimed crown, even years into the campaign. Every newcomer inherits a kingdom with a history. The world can grow from one human ruler to 118 without restarting.
+**Choose Single-player or Multiplayer when opening Tiny World.**
+
+- **Single-player** keeps the current simulation. Start a game or load an existing local save, set the speed and pause whenever you like. No account or network connection is needed.
+- **Multiplayer** lets you create a public world, join one or return to your crown. The creator can start immediately or schedule a start that everyone can see. Anyone can claim a free crown, even years into a campaign. A world can grow from one human ruler to 118 without restarting.
+
+Local saves and shared campaigns stay separate. Switching to Single-player leaves the shared world and preserves your crown there. You can keep playing alone even when the multiplayer service is unavailable.
 
 ### Agreed rules for multiplayer
 
 | Decision | Rule |
 | --- | --- |
 | Q1. Joining | Anyone can choose any unclaimed crown at any time. A disconnected owner's crown stays reserved. |
-| Q2. Time | With at least one human connected, time runs normally. At creation, the creator chooses whether the world pauses or slows when the last human leaves. |
+| Q2. Time | Once the campaign starts, time runs normally with at least one human ruler connected. At creation, the creator chooses whether the world pauses or slows with nobody online. |
 | Q3. Delegation | AI governs for absent players. Each player chooses their AI's authority and personality on joining and can change them at any time. |
 | Q4. Scoring | Keep human and AI points separate and show both alongside their combined total. Record player, crown and connection history to support statistics. |
 
@@ -21,7 +26,7 @@ Give humans and AI the same diplomatic opportunities. A human ruler can ask anot
 
 **Recommendation.** Start with the established world, its existing trade routes and a small group of testers. Keep all 118 crowns selectable from the outset. Prove that a deal survives a change of ruler, then test 118 people online together. Keep offline single-player available separately. The speed, scoring weights and performance targets below are proposals for testing.
 
-[Assessment](#2-assessment-of-the-current-game) · [Player experience](#3-proposed-player-experience) · [History and scoring](#4-player-history-statistics-and-scoring) · [Architecture](#5-high-level-architecture) · [Delivery and tests](#6-delivery-proposal-and-tests)
+[Assessment](#2-assessment-of-the-current-game) · [Player experience](#3-proposed-player-experience) · [Connecting and reconnecting](#connecting-and-reconnecting) · [History and scoring](#4-player-history-statistics-and-scoring) · [Architecture](#5-high-level-architecture) · [Delivery and tests](#6-delivery-proposal-and-tests)
 
 ## 2. Assessment of the current game
 
@@ -72,10 +77,14 @@ Early arrivals also get first choice of kingdoms. Show newcomers what they are i
 
 ### 3.1 Create, join and inherit (Q1)
 
-1. **Create.** Choose the world and its clock policy, select any available crown and begin. Publish the world immediately in a directory showing its age, pace, online rulers and unclaimed crowns. The creator has the same powers over their own realm as everyone else.
-2. **Join.** Anyone can enter a running world with a free crown. No invitation, approval, minimum population or restart is needed. Show the full list and map, with optional filters for human neighbours, trade partners and difficulty.
-3. **Choose.** Show a public briefing on land, population, food security, financial health and obligations. Keep private letters and exact plans confidential. If two people select the same crown, confirm it for one and immediately offer the other player the updated list.
-4. **Take over.** Choose the AI's authority and personality for absences. Inherit the current treasury, shortages, roads, border policies, trade obligations and reputation. Present a concise briefing on urgent decisions, recent events and the next deadline. Joining never rewinds the world or cancels a shipment.
+1. **Create.** Choose a world, a crown and the clock policy for when everyone is away. Choose **Start now** or **Schedule for later** with a date, time and time zone. Publish the world immediately in either case. The creator has the same powers over their own realm as everyone else.
+2. **Find a world.** Show the start date and time in each visitor's local time zone and label the zone. Show **Scheduled** with a countdown, or **Running**, **Slowed** or **Paused** with the original start time and current game date. Include the pace, clock policy, online rulers and free crowns. Anyone can join while a crown is available. No invitation, approval, minimum population or restart is needed.
+3. **Choose.** Show the full list and map, with optional filters for human neighbours, trade partners and difficulty. Give a public briefing on land, population, food security, financial health and obligations. Keep private letters and exact plans confidential. If two people select the same crown, confirm it for one and immediately offer the other player the updated list.
+4. **Take over.** Choose the AI's authority and personality for absences. In a world already under way, inherit the current treasury, shortages, roads, border policies, trade obligations and reputation. Present a concise briefing on urgent decisions, recent events and the next deadline. Joining never rewinds the world or cancels a shipment.
+
+**Proposed rule for scheduled worlds.** Players can reserve a crown and set up their AI before the start. They can leave and come back without losing the reservation. While waiting, the calendar stays still, orders are closed and nobody earns points or playtime.
+
+At the scheduled time the world starts automatically, even if the creator is away. Owners present in the waiting room take control. AI represents absent owners. If nobody is present, the world starts paused or at reduced speed according to the creator's choice. A later arrival can resume a paused world. An early arrival cannot start a scheduled one.
 
 One person may hold one crown per world. A world with 118 owners is full even if all of them are away. New players can choose another world or create one.
 
@@ -89,6 +98,18 @@ One person may hold one crown per world. A world with 118 owners is full even if
 | Voluntarily relinquished | An independent AI ruler takes over the existing kingdom | Yes, once released |
 
 At every handover, exactly one ruler has final authority. An order already accepted stays in force. A pending offer stays with the crown. An unfinished private draft cannot commit the next ruler. The returning human sees what the AI did, why it acted, what it spent and which promises remain outstanding.
+
+#### Connecting and reconnecting
+
+**Your account holds the crown across play sessions.** You can return on a different device or network, even when every crown is taken. Only **Release crown** gives up your seat.
+
+1. **Connect.** Sign in to Multiplayer. Choose a free crown or select **My worlds → Resume** for one you own. Before launch you return to the waiting room. After launch the game shows the latest confirmed state of your realm and tells you when you have control.
+2. **Leave deliberately.** During a campaign, choosing **Leave world** or switching to solo play immediately hands authority to your AI. If you are the last ruler online, the world pauses or slows according to its published rule.
+3. **Lose the connection.** The game shows **Reconnecting** and disables new orders while it retries automatically. The server waits briefly for contact. If contact returns in time, the same session continues. Otherwise the server confirms the disconnect and hands over control just as if you had left deliberately. Further failed attempts leave the AI in charge.
+4. **Return.** If automatic reconnection fails, sign back in and choose **Resume**. The AI remains responsible until the server confirms the handover. You see what changed while you were away, the outcome of your last order, AI decisions and urgent deadlines. Once **You have control** appears, you can issue orders again.
+5. **Change devices.** If another device still controls your crown, the game asks you to confirm **Take control here**. The previous device becomes read-only. It cannot automatically take control back. A direct switch counts as one continuous session.
+
+For example, you accept a grain deal and lose your connection before seeing a reply. On return, if the world accepted the deal, you see the existing shipment and payment. If it did not, you see whether the offer is still open, expired or was handled by your AI. The game never resubmits the deal on its own.
 
 ### 3.3 Each human chooses their AI's authority (Q3)
 
@@ -122,7 +143,7 @@ The styles work with the game's existing economy and borders. Aggressive play ca
 
 ### 3.5 The creator chooses the clock when everyone leaves (Q2)
 
-At creation, publish one of the two rules below. It applies only when **zero human rulers are connected**. A visitor browsing the directory does not count.
+At creation, publish one of the two rules below. It takes effect from the start of the campaign. Count only owners connected to govern this world. Browsing the directory, viewing a read-only screen or playing solo cannot keep the shared clock running at normal speed.
 
 | Connected human rulers | 1. Pause when everyone leaves | 2. Slow down when everyone leaves |
 | --- | --- | --- |
@@ -161,7 +182,7 @@ Keep a history for each player's time governing a particular crown in a particul
 | Delegation history | When control changed, the authority and personality in effect, changes made by the owner, decisions taken on their behalf and the reasons given. |
 | Results | Which ruler made a decision, the initial circumstances, the eventual outcome, who benefited and how many human and AI points were credited or deducted under the campaign's scoring rules. |
 
-Count the first connection as a join. Count a disconnect when the owner's last active connection ends and a reconnect when the same owner returns to that crown. Opening two tabs cannot double playtime. A return after a deliberate sign-out counts as a return, with unexpected drops reported separately. An interruption affecting the whole service belongs in the reliability report.
+Count the first session governing the crown as a join. Record reservations and waiting room visits separately. Count one disconnect when the owner loses control through departure or confirmed connection loss, and one reconnect when that owner resumes control. Retries and extra tabs add no sessions or playtime. Separate deliberate departures from unexpected drops. An interruption affecting the whole service belongs in the reliability report.
 
 Show connected time and active time separately. Count a player reviewing the map, planning or negotiating as active. Exclude idle periods from active time and publish the inactivity rule. A paused world contributes no simulated governing time. Time online and connection quality carry no points.
 
@@ -197,8 +218,8 @@ The same report shows **60 minutes played, 20 minutes away, one disconnect and o
 
 | Responsibility | Role in multiplayer |
 | --- | --- |
-| World directory and player identity | Let people find a world, claim an available crown and recover their own seat on another device. |
-| World government and time | Resolve who may act for each crown, respect each owner's AI settings and apply the creator's clock policy. |
+| World directory and player identity | Publish start times and availability. Let people claim an available crown and recover their own seat on another device. |
+| World government and time | Start each campaign once at the chosen time. Resolve who may act for each crown, respect each owner's AI settings and apply the creator's clock policy. |
 | Simulation and diplomacy | Advance one economy, resolve orders and commitments under shared rules, and give both sides the same record of an exchange. |
 | Views and forecasts | Share public geography and market activity, with private correspondence, instructions and plans visible only to the entitled ruler. Explore alternatives without exposing another player's pending orders. |
 | History and recovery | Preserve the calendar, owners, obligations, results and scores. After an interruption, resume from the last confirmed state. Rejoining must never repeat a payment or award. |
@@ -216,6 +237,12 @@ Three rules matter most when people act at the same time.
 ## 6. Delivery proposal and tests
 
 Start with the smallest experience that proves the value of another human ruler. Two strangers should be able to meet through a shortage, make an agreement, leave at different times and return to the same outcome.
+
+Check both entry paths in the first trial.
+
+- **Single-player.** With the multiplayer service offline, start a game and reopen an existing local save. Verify pause, speed and saving. Switch between modes and check that each world retains its own progress.
+- **Multiplayer.** Try immediate and scheduled starts. Compare the same start from two time zones, reserve a crown and leave before launch. Verify no early progress and a single start with the creator absent, both with another owner present and with nobody present under each clock policy.
+- **Reconnection.** Interrupt a deal before and after acceptance. Try a brief interruption, repeated failed attempts, a return to a full world and a device switch. Verify one ruler at a time, the correct AI decisions and scores, and exactly one disconnect and return per confirmed absence.
 
 | Stage | What to demonstrate | Evidence needed to move on |
 | --- | --- | --- |

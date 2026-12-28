@@ -42,4 +42,4 @@ This describes the kingdom game through the first two parts of Brick 12. The ear
 
 ## Proposals
 
-[Human multiplayer](multiplayer.md) assesses how a running world could support up to 118 human rulers, open joining and AI control during absences.
+[Human multiplayer](multiplayer.md) proposes a choice between the existing offline game and shared worlds for up to 118 human rulers. It covers immediate and scheduled starts, open joining, [reconnecting to a crown](multiplayer.md#connecting-and-reconnecting) and AI control during absences.
