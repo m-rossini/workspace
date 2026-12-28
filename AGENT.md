@@ -13,6 +13,9 @@ this repo", so the tree works wherever it is cloned.
 
 ## Sources of truth
 
+- Each project has its own knowledge base (KB) and ontology in this workspace hub.
+  Keep them in `kb/<project>/README.md` and `kb/<project>/ontology.md`.
+  Name the project in both titles.
 - Skills: `skills/` in this repo (canonical). `skills/synced/` is a generated
   cache — never edit it, never treat it as source.
 - MCP servers: `mcp/servers.json` in this repo (canonical).
