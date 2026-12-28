@@ -1,0 +1,35 @@
+# Tiny World ontology
+
+This ontology describes the medieval kingdom game covered by the [Tiny World knowledge base](README.md).
+
+## Who governs a place?
+
+| Concept | Relationships |
+| --- | --- |
+| Crown | Governs a **realm**. The player directs one crown. Other rulers direct their own crowns. |
+| Realm | Comprises the **counties** under one crown. The crown can delegate decisions within a **duchy**. |
+| Duchy | Groups counties under a duke or duchess who can act on local needs and pursue priorities set by the crown. |
+| County | Contains **settlements** that share a **market** and its prices. In the empty world, a county can be unclaimed or change hands between crowns. |
+| Settlement | A village, town or city with its own people, livelihoods and history. People can move between settlements as opportunities change. |
+
+## How do goods reach people?
+
+| Concept | Relationships |
+| --- | --- |
+| Trade | An occupation through which **people** produce goods or provide services. Spinners turn wool into yarn. |
+| Good | Something people use, make or exchange. Yarn is a product for spinners and a material for weavers. |
+| Market | Brings supply and demand together in a county. Merchants move goods between markets when the journey is worthwhile. |
+| Route | Connects markets by land or water. Distance, congestion and tolls affect the cost of moving goods. |
+| Border | Separates realms. A closed crossing can interrupt a route even when merchants are trading between two other realms. |
+
+## How do decisions affect the world?
+
+| Concept | Relationships |
+| --- | --- |
+| Order | A decision by the player, a duke or another ruler that directs action in a settlement, a wider area or a whole realm. |
+| Promise | A commitment by one crown to deliver goods to another. Keeping or breaking a promise affects the buyer's **trust** in the seller. |
+| Trust | How one crown views another. Low trust can lead a ruler to close a border. |
+| Forecast | An estimate of how conditions might change with a proposed order compared with leaving things alone. |
+| Outcome | A change observed in the world after a decision. Several events may have contributed to it. |
+
+For example, a crown promises to deliver yarn to another kingdom. A third crown closes a border along the route. If the shipment fails to arrive, weavers may run short of yarn and the buyer may lose trust in the seller. One interruption can affect both a local market and relations between kingdoms.
