@@ -1,12 +1,12 @@
 # Tiny World multiplayer implementation plan
 
-**Proposal · 0 of 10 stages delivered.** The first build should let you play two crowns in one economy on one computer. Each later build adds something you can try in the game. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.1 · Stage 1 of 10 is ready to test.** Open [the local demo](http://127.0.0.1:4181/game/) in two windows. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
 | Stage | What you can demonstrate | Tested build | Your verdict |
 | --- | --- | --- | --- |
-| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | Pending | — |
+| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 2b7e2ca](#01-test-results) | Awaiting review |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | Pending | — |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
@@ -19,9 +19,9 @@
 
 Replace **Pending** with a tested build reference and its evidence only once the walkthrough passes. Record your verdict separately as **Accepted** or **Needs work**, with the failing step. Approval of the design is separate from acceptance of a running build.
 
-## What works today
+## Single-player baseline
 
-The baseline is [Tiny World at 0f22ebd](https://github.com/ptengelmann/tiny-world/tree/0f22ebd673b33f59c495d79bde0a78ce87306a8e). Open `game/index.html` in Chrome. The two solo openings are **Start a nation from nothing** and **Join a world already under way**. The second opens the local list of 118 crowns. The proposed mode choice comes before both.
+The baseline is [Tiny World at 0f22ebd](https://github.com/ptengelmann/tiny-world/tree/0f22ebd673b33f59c495d79bde0a78ce87306a8e). In 0.1, open `game/index.html` in Chrome and choose **Single-player**. The two solo openings are **Start a nation from nothing** and **Join a world already under way**. The second opens the local list of 118 crowns.
 
 To repeat the current kingdom checks from the Tiny World repository with Node.js and a shell, use a temporary save.
 
@@ -40,7 +40,7 @@ Check the printed result as well as the exit status. Save continuity should say 
 
 ## How you will run each delivery
 
-**Proposed from Stage 1.** Each delivery includes the tested Tiny World revision, a copyable command, a link to the running game, test accounts, expected results and any known limitations. The example below is a new target to build in Stage 1. Today the existing `make up` serves the solo game.
+**Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.10` for the ten planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
 make demo STAGE=1
@@ -48,7 +48,7 @@ make demo STAGE=1
 
 1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. Change the number to run any delivered scenario. The number selects the test world within that build. The recorded revision identifies the exact version.
 2. Open the printed link in a normal window as A and a private window as B. Use a separate browser profile for C when needed. One person can run every local walkthrough. A second person can take B.
-3. The local demo shows the stage number, build revision and a log of confirmed actions for the current player. **New test world** repeats the same starting conditions in a separate world. **Hold calendar** and **Advance one month** let you inspect results without waiting hours. Scheduled starts and connection timeouts use real time.
+3. In 0.1 the gift ledger shows confirmed transfers. **New test world** replaces the temporary world after the other ruler leaves. **Hold calendar** and **Advance one month** let you inspect results without waiting hours.
 4. Use `make demo-stop` to stop the demo. Starting it again preserves shared progress from Stage 2 onward. Keep demo accounts, forced interruptions and clock controls confined to local test worlds.
 
 **Every build must still pass the previous walkthroughs.** Open the offline game in the same browser profile and at the same location as its earlier save. Resume it, pause, change speed, save and reopen. Check both solo openings in a separate test profile. A server outage must leave solo play usable. If a stage fails, record the failing action and keep the previous working build available.
@@ -68,9 +68,17 @@ make demo STAGE=1
 
 **Build.** Deliver the mode choice and one live, established world. Give A and B different crowns with enough silver for the trial. Let the AI run the other 116. Start with the map, clock, exact treasury balances and the existing gift action. Hide unsupported multiplayer orders. This first trial can start fresh after a server restart.
 
-**Try it.** Open A and B. Hold the demo calendar still. Send 100 silver from A to B, then 40 back. Advance one month. Stop the demo and open the offline game.
+**Try it.** Choose **Multiplayer** in both windows. Claim **Harrowmere** as A and **Bramholt** as B. Keep the clock held. Send 100 silver from A to B, then 40 back. Advance one month. Open the offline game separately.
 
 **Pass when** A is down 60 and B is up 60 before the month advances, both see exactly two transfers and then the same new month, and the offline save still opens. Neither player can spend from the other's treasury.
+
+#### 0.1 test results
+
+Tiny World branch `feat/multiplayer-01`, commit `2b7e2ca`. Both startup logs reported **Tiny World Multiplayer 0.1**. Two browser windows showed balances of 1,000 each, then 900 and 1,100, then 940 and 1,060. They recorded the same gifts, advanced together from month 3 to 4, then ran to month 5 and held. The solo test opened 118 crowns, changed speed, paused, saved and resumed Bramholt.
+
+`make demo-test` passed both container tests, including duplicate orders, invalid amounts, contested seats and attempts to spend from the other treasury. The game build, kingdom baseline checks above and root `npm test` passed.
+
+**Limits of 0.1.** The two local test seats become available on disconnect. Stopping the server discards the world. Accounts, permanent claims, AI handover, online hosting and server database storage are later stages.
 
 ### 2. Create, join and return
 
