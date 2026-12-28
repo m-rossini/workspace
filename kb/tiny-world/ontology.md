@@ -33,3 +33,15 @@ This ontology describes the medieval kingdom game covered by the [Tiny World kno
 | Outcome | A change observed in the world after a decision. Several events may have contributed to it. |
 
 For example, a crown promises to deliver yarn to another kingdom. A third crown closes a border along the route. If the shipment fails to arrive, weavers may run short of yarn and the buyer may lose trust in the seller. One interruption can affect both a local market and relations between kingdoms.
+
+## Proposed multiplayer concepts
+
+These terms belong to the [human multiplayer proposal](multiplayer.md). They describe a possible extension to the current game.
+
+| Concept | Relationships |
+| --- | --- |
+| World | A shared campaign with its own crowns, economy, clock and history. Its creator chooses whether time pauses or slows when no humans are connected. |
+| Owner | The human who claimed a crown in a world. Ownership lasts across disconnects. An unclaimed crown has an independent AI ruler. |
+| AI representative | Governs a claimed crown while its owner is away. The owner sets its **authority** over decisions and the **personality** that guides its choices. |
+| Reign | The period from claiming a crown to releasing it. It can span many connected sessions and periods of AI control. |
+| Score | An account of results during a reign. Human and AI decisions earn separate scores. Their sum is the combined score. |

@@ -39,3 +39,7 @@ Tiny World runs locally and supports offline play. One simulation determines wha
 ## Current scope
 
 This describes the kingdom game through the first two parts of Brick 12. The earlier village game is a separate prototype. The [Tiny World roadmap](https://github.com/ptengelmann/tiny-world/blob/main/roadmap.html) also describes future ambitions, including private land ownership within a realm, dynastic politics and warfare.
+
+## Proposals
+
+[Human multiplayer](multiplayer.md) assesses how a running world could support up to 118 human rulers, open joining and AI control during absences.
