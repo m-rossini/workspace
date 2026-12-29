@@ -7,7 +7,7 @@
 | Stage | What you can demonstrate | Tested build | Review status |
 | --- | --- | --- | --- |
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
-| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · e8c13fe](#02-test-results) | Awaiting review |
+| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Awaiting review |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
@@ -86,7 +86,7 @@ Selecting a multiplayer crown kept the opening map and the player's zoom. Both s
 
 **Build.** Add persistent test identities, **Create a world**, **Join a world** and **My worlds**. Support **Start now**, one crown per account per world and late entry into any free crown. Save confirmed progress. Give absent owners default AI cover and pause when empty until Stage 3 adds the second policy.
 
-**Try it.** A chooses **Create a world**, names it, takes Bramholt and clicks **Start now**. In April, choose **Hold calendar**. B and C each choose **Join a world** and select Harrowmere before either confirms. Confirm both choices, then have the remaining player pick Cordava. A sends 100 silver to Harrowmere and chooses **Leave world**. Check Bramholt's status from B or C. Close all windows, run `make demo-stop` and then `make demo STAGE=2`. Sign in as A and choose **My worlds → Resume**.
+**Try it.** A chooses **Create a world**, names it, takes Bramholt and clicks **Start now**. In April, choose **Hold calendar**. B and C open the same world under **Join a world**. B selects Harrowmere. C should see **Held** and be unable to select it. Let the 60 seconds expire and check that Harrowmere becomes free. B selects Harrowmere again and clicks **Join world**. C should now see **Taken**. C joins as Cordava. A sends 100 silver to Harrowmere and chooses **Leave world**. Check Bramholt's status from B or C. Close all windows, run `make demo-stop` and then `make demo STAGE=2`. Sign in as A and choose **My worlds → Resume**.
 
 **Pass when** exactly one claimant gets the disputed crown, 115 remain free after three claims, A's crown stays reserved, and the date, owners and gift survive the restart. B and C inherit the running world at its current date.
 
@@ -99,6 +99,8 @@ After the game and database containers were recreated, the owner signed in and r
 All four `make demo-test` tests passed, including the Stage 1 exchange, AI takeover, simultaneous claims, automatic pause and recovery without a duplicate transfer. The game build and `npm test` passed. Both solo openings listed 118 nations. A new solo game in Harrowmere changed speed, paused, saved and reopened in March of Year 1.
 
 **Gift timing fix in `e8c13fe`.** In the three-player trial, Falkenau sent 100 silver to Almeria while March turned to April. The sender saw a dated receipt below **Send gift**. The treasury dropped by exactly 100 and Almeria saw one transfer. The receipt stayed visible after another player sent a gift. Replaying the same request in the automated test made no second payment.
+
+**Crown selection in `903d924`.** The browser showed progress during world preparation, saving and map loading. A second player could not take Falkenau while it was held. After 60 seconds the hold expired, the second player joined as Falkenau and the first joined as Almeria. Three players were online with 115 free crowns. Switching crowns, leaving the picker or disconnecting released an unconfirmed choice early.
 
 **Limits of 0.2.** This local demo starts worlds immediately and pauses them when empty. To reconnect, reload, sign in and resume. Scheduled starts and the slow clock follow in Stage 3. Automatic reconnection follows in Stage 4. This trial used three players. Stage 10 tests all 118 seats.
 
