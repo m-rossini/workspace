@@ -6,3 +6,4 @@ skills/synced/
 
 # Per-machine session checkpoints
 .checkpoint/
+.worktrees/
