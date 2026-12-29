@@ -36,6 +36,7 @@ All scripts resolve paths from their own location; run them from this repo.
 | "sync repos non-interactive" | `./scripts/sync-repos.sh --non-interactive` (safe pulls only, pushes skipped) |
 | "sync repo `<name>`" | `./scripts/sync-repos.sh <name>` |
 | "scan new projects" | `./scripts/scan-new-projects.sh [--check]` (find untracked sibling dirs, ask to add; `.sync-ignore` remembers no) |
+| "clean images" | `cd ../containers && ./clean-images [pattern] [--yes] [--dry-run]` (default `oga-test-ar-*`; `--yes` skips confirmation, `--dry-run` lists only) |
 | "install agents" / "update agents" | `./scripts/install-agents.sh [--check] [--upgrade]` (official installers) |
 | "sync plugins" / "install ponytail" | `./scripts/sync-plugins.sh [--check]` (Claude, Codex, OpenCode) |
 | "full sync" | `./ai-sync --non-interactive` (agents + skills + plugins + MCP distribute + repos; never collects) |
