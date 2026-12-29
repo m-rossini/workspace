@@ -1,13 +1,13 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.1 · Stage 1 of 10 is ready to test.** Open [the local demo](http://127.0.0.1:4182/game/) in two windows. The hub reserves port 4182 for multiplayer and 4180 for the separate solo site. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.2 · Stage 2 of 10 is ready to test.** Open `http://127.0.0.1:4182/game/` in three windows. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
-| Stage | What you can demonstrate | Tested build | Your verdict |
+| Stage | What you can demonstrate | Tested build | Review status |
 | --- | --- | --- | --- |
-| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Awaiting review |
-| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | Pending | — |
+| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
+| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · f6a083d](#02-test-results) | Awaiting review |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
@@ -43,12 +43,12 @@ Check the printed result as well as the exit status. Save continuity should say 
 **Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.10` for the ten planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
-make demo STAGE=1
+make demo STAGE=2
 ```
 
-1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. Change the number to run any delivered scenario. The number selects the test world within that build. The recorded revision identifies the exact version.
-2. Open the printed link in a normal window as A and a private window as B. Use a separate browser profile for C when needed. One person can run every local walkthrough. A second person can take B.
-3. In 0.1 the gift ledger shows confirmed transfers. **New test world** replaces the temporary world after the other ruler leaves. **Hold calendar** and **Advance one month** let you inspect results without waiting hours.
+1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. The stage number selects the exercise. The recorded revision identifies the build. Use `make demo STAGE=1` to repeat the first exercise on the same port.
+2. Open the printed URL in one window per player. From Stage 2, create a different local test account in each window. Choose passwords you do not use elsewhere.
+3. The gift ledger shows confirmed transfers. In Stage 1, **New test world** replaces the temporary world after the other ruler leaves. **Hold calendar** and **Advance one month** let you inspect results at your own pace.
 4. Use `make demo-stop` to stop the demo. Starting it again preserves shared progress from Stage 2 onward. Keep demo accounts, forced interruptions and clock controls confined to local test worlds.
 
 **Every build must still pass the previous walkthroughs.** Open the offline game in the same browser profile and at the same location as its earlier save. Resume it, pause, change speed, save and reopen. Check both solo openings in a separate test profile. A server outage must leave solo play usable. If a stage fails, record the failing action and keep the previous working build available.
@@ -59,7 +59,7 @@ make demo STAGE=1
 | --- | --- |
 | `game/src/main.js`, `found.js`, `link.js`, `worker.js` | Put the mode choice ahead of the existing start screen. Keep the browser simulation and saves for solo. Give multiplayer a connection to the shared world and reuse the map and crown list. |
 | `game/core/` | Reuse the simulation, orders, court, trade and diplomacy rules. Separate who controls a crown from whose information is on screen. Today the special player value `w.me` affects AI decisions, trade and private records. Test those changes with the two players swapped. |
-| Proposed `server/` | Run one authoritative simulation per world in Node.js. Accept decisions only from the current controller. Send each player their own view over WebSocket. Persist worlds, ownership and confirmed decisions in PostgreSQL from Stage 2. Store personal governors and their learning history in the server database, linked to their owners' accounts. |
+| `server/` | Run one authoritative simulation per world in Node.js. Accept decisions only from the current controller. Send each player their own view over WebSocket. Persist worlds, ownership and confirmed decisions in PostgreSQL from Stage 2. Store personal governors and their learning history in the server database, linked to their owners' accounts, in Stage 7. |
 | `compose.yaml`, `nginx.conf`, `make/` and tests | Extend the existing launcher and web entry point. Package the game, server, storage and repeatable trials together. Keep the downloadable solo game independent. |
 
 ## Playable stages
@@ -86,9 +86,19 @@ Selecting a multiplayer crown kept the opening map and the player's zoom. Both s
 
 **Build.** Add persistent test identities, **Create a world**, **Join a world** and **My worlds**. Support **Start now**, one crown per account per world and late entry into any free crown. Save confirmed progress. Give absent owners default AI cover and pause when empty until Stage 3 adds the second policy.
 
-**Try it.** A creates a world. After a month, B and C select the same free crown from their open lists. Confirm both choices. Have the unsuccessful player pick another crown. A sends a gift, leaves, then stops and restarts the demo. Resume as A.
+**Try it.** A chooses **Create a world**, names it, takes Bramholt and clicks **Start now**. In April, choose **Hold calendar**. B and C each choose **Join a world** and select Harrowmere before either confirms. Confirm both choices, then have the remaining player pick Cordava. A sends 100 silver to Harrowmere and chooses **Leave world**. Check Bramholt's status from B or C. Close all windows, run `make demo-stop` and then `make demo STAGE=2`. Sign in as A and choose **My worlds → Resume**.
 
 **Pass when** exactly one claimant gets the disputed crown, 115 remain free after three claims, A's crown stays reserved, and the date, owners and gift survive the restart. B and C inherit the running world at its current date.
+
+#### 0.2 test results
+
+Tiny World branch `feat/multiplayer-02`, commit `f6a083d`. Three browser windows joined the same world. Both late arrivals saw April of Year 9. Only one claimed Harrowmere. The other took Cordava, leaving 115 free crowns. When Bramholt's owner left, the other players saw **AI governing**.
+
+After the game and database containers were recreated, the owner signed in and resumed Bramholt. The calendar still showed April of Year 9. All three owners, the 100-silver gift and the balance of 246,742,188.49 silver matched the previous session.
+
+All four `make demo-test` tests passed, including the Stage 1 exchange, AI takeover, simultaneous claims, automatic pause and recovery without a duplicate transfer. The game build and `npm test` passed. Both solo openings listed 118 nations. A new solo game in Harrowmere changed speed, paused, saved and reopened in March of Year 1.
+
+**Limits of 0.2.** This local demo starts worlds immediately and pauses them when empty. To reconnect, reload, sign in and resume. Scheduled starts and the slow clock follow in Stage 3. Automatic reconnection follows in Stage 4. This trial used three players. Stage 10 tests all 118 seats.
 
 ### 3. Schedule a start
 
