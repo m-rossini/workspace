@@ -1,12 +1,12 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.1 · Stage 1 of 10 is ready to test.** Open [the local demo](http://127.0.0.1:4181/game/) in two windows. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.1 · Stage 1 of 10 is ready to test.** Open [the local demo](http://127.0.0.1:4182/game/) in two windows. The hub reserves port 4182 for multiplayer and 4180 for the separate solo site. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
 | Stage | What you can demonstrate | Tested build | Your verdict |
 | --- | --- | --- | --- |
-| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 2b7e2ca](#01-test-results) | Awaiting review |
+| [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Awaiting review |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | Pending | — |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
@@ -21,7 +21,7 @@ Replace **Pending** with a tested build reference and its evidence only once the
 
 ## Single-player baseline
 
-The baseline is [Tiny World at 0f22ebd](https://github.com/ptengelmann/tiny-world/tree/0f22ebd673b33f59c495d79bde0a78ce87306a8e). In 0.1, open `game/index.html` in Chrome and choose **Single-player**. The two solo openings are **Start a nation from nothing** and **Join a world already under way**. The second opens the local list of 118 crowns.
+The baseline is [Tiny World at 0f22ebd](https://github.com/ptengelmann/tiny-world/tree/0f22ebd673b33f59c495d79bde0a78ce87306a8e). In 0.1, open `game/index.html` in Chrome and choose **Single-player**. **Start a nation from nothing** opens the **Nations** tab with 118 starting valleys. Pick a nation and check its name, flag and valley. **Join a world already under way** opens the ranked list of 118 established crowns.
 
 To repeat the current kingdom checks from the Tiny World repository with Node.js and a shell, use a temporary save.
 
@@ -68,13 +68,15 @@ make demo STAGE=1
 
 **Build.** Deliver the mode choice and one live, established world. Give A and B different crowns with enough silver for the trial. Let the AI run the other 116. Start with the map, clock, exact treasury balances and the existing gift action. Hide unsupported multiplayer orders. This first trial can start fresh after a server restart.
 
-**Try it.** Choose **Multiplayer** in both windows. Claim **Harrowmere** as A and **Bramholt** as B. Keep the clock held. Send 100 silver from A to B, then 40 back. Advance one month. Open the offline game separately.
+**Try it.** Pan or zoom the opening map. Choose **Multiplayer** in both windows. Claim **Harrowmere** as A and **Bramholt** as B. Check that your map stays in place. Keep the clock held. Send 100 silver from A to B, then 40 back. Advance one month. Open the calendar and check that April is highlighted and both gifts still say March. Open the offline game separately.
 
 **Pass when** A is down 60 and B is up 60 before the month advances, both see exactly two transfers and then the same new month, and the offline save still opens. Neither player can spend from the other's treasury.
 
 #### 0.1 test results
 
-Tiny World branch `feat/multiplayer-01`, commit `2b7e2ca`. Both startup logs reported **Tiny World Multiplayer 0.1**. Two browser windows showed balances of 1,000 each, then 900 and 1,100, then 940 and 1,060. They recorded the same gifts, advanced together from month 3 to 4, then ran to month 5 and held. The solo test opened 118 crowns, changed speed, paused, saved and resumed Bramholt.
+Tiny World branch `feat/multiplayer-01`, commit `78ebaad`. Both startup logs reported **Tiny World Multiplayer 0.1**. Two browser windows showed balances of 1,000 each, then 900 and 1,100, then 940 and 1,060. The players advanced together from March to April of Year 9, ran the calendar to May and held it. A separate check reached January of Year 10 and preserved the March gift dates.
+
+Selecting a multiplayer crown kept the opening map and the player's zoom. Both solo starts listed 118 nations. Selecting Bramholt and Harrowmere updated the starting valley. The new-nation chooser opened on the world from the first frame. The solo test founded Hafsia at Tangdan, changed speed, paused, saved and resumed the new game.
 
 `make demo-test` passed both container tests, including duplicate orders, invalid amounts, contested seats and attempts to spend from the other treasury. The game build, kingdom baseline checks above and root `npm test` passed.
 

@@ -68,10 +68,11 @@ projects:
     services:
       web: 8377
 
-  # ─── tiny-world — static game server ───
+  # ─── tiny-world — solo site and multiplayer demo ───
   tiny-world:
     services:
       web: 4180
+      multiplayer: 4182
 
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}
