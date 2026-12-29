@@ -33,3 +33,19 @@ This ontology describes the medieval kingdom game covered by the [Tiny World kno
 | Outcome | A change observed in the world after a decision. Several events may have contributed to it. |
 
 For example, a crown promises to deliver yarn to another kingdom. A third crown closes a border along the route. If the shipment fails to arrive, weavers may run short of yarn and the buyer may lose trust in the seller. One interruption can affect both a local market and relations between kingdoms.
+
+## Multiplayer design concepts
+
+Play mode, shared world and reservation describe the [accepted design for starting Tiny World](multiplayer.md#starting-tiny-world). The [multiplayer proposal](multiplayer.md) explains how the other concepts relate to play after launch.
+
+| Concept | Relationships |
+| --- | --- |
+| Play mode | Single-player continues a local game under one player's control. Multiplayer connects human rulers to a shared world. |
+| Shared world | A campaign with its own crowns, economy, clock and history. Its creator chooses an immediate or scheduled start and whether time pauses or slows when no humans are connected. |
+| Reservation | A claim on a crown before a scheduled start. It protects the player's choice while they are away and becomes a reign when the campaign starts. |
+| Owner | The human who claimed a crown in a world. Ownership lasts across disconnects. An unclaimed crown has an independent AI ruler. |
+| Personal AI governor | Represents an absent owner. The server database stores the governor and its [learned preferences](multiplayer.md#what-your-governor-remembers-q5) across campaigns. The owner's account identifies the governor. The owner sets its **authority** and **personality** for each crown. |
+| World knowledge | Facts and relationships specific to a campaign. A governor learns these separately in each world. |
+| Reign | Begins when the campaign starts or the owner claims the crown, whichever comes later. It lasts until release and can span several sessions and periods of AI control. |
+| Play session | A period of direct human control in one world. Reconnecting after an absence starts another session in the same reign. |
+| Score | An account of results during a reign. Human and AI decisions earn separate scores. Their sum is the combined score. |
