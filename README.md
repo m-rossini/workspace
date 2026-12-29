@@ -15,6 +15,7 @@ resolves from the repo location, so the tree works wherever it is cloned.
 | Path | Role |
 |---|---|
 | `kb/` | Each project has its own knowledge base and ontology in the hub. See the [Tiny World knowledge base](kb/tiny-world/README.md) and [Tiny World ontology](kb/tiny-world/ontology.md). |
+| `make/canonical-targets.md` | Canonical Make targets and conventions (split-by-functionality includes, default `help`, sectioned coloured help). |
 | `skills/` | Source of truth for agent skills (`agent-coordination`, `git`, `container-test`, `concise-writing`, …). `skills/synced/` is a generated cache, git-ignored. |
 | `mcp/servers.json` | Source of truth for MCP server definitions. |
 | `scripts/install-agents.sh` | Installs/updates Claude Code, Codex, and OpenCode with the vendors' official installers. |
