@@ -15,21 +15,21 @@ from each sibling's Makefile (no refactor performed).
 | `bns` | yes | Python venv + podman/docker container targets; full local + container test matrix |
 | `document_repo` | yes | Paperless-ngx-style compose stack; local + `remote-*` twin targets over SSH |
 | `hextide` | yes | JS game; test/lint/image/shell/hotseat/lab-combat/web |
-| `international_futebol_data` | yes | Modular `mk/*.mk` includes; local/api/web/dev/prod/provision/versioning |
+| `international_futebol_data` | yes | Modular `mk/*.mk` includes; local/api/web/dev/prod/provision/versioning. Split-by-functionality reference |
 | `mroffice` | yes | Thin entry point; verbs delegated to `make/*.mk` (runtime, nextcloud, paperless, ops, integration) |
 | `onegoodarea` | yes | Root `Makefile` includes `build/*.mk`; container stack + app + proof/operator/scripts + test-image targets |
 | `photo_pipeline` | yes | Thin wrappers over `scripts/*.sh`; build/verify/test/coverage/run/reconcile/package/shell |
 | `sysdyn` | yes | Container-only; build/test/*/cli/demo/up/down/logs/shell/clean |
 | `toejam_and_earl` | yes | Godot game; run/editor/test/check/import/smoke/audio/export-*/scores/clean/doctor |
 | international_results | no | |
-| spotdata | no | |
+| spotdata | yes | Single `Makefile`, `.DEFAULT_GOAL := help`; `##@` sectioned help with cyan commands and white descriptions. Help-format reference |
 | wifi | no | |
 | video_pipeline | no | |
 | simple_radar | no | |
 | health_fitness | no | |
 | the_book | no | |
 | oracle-oci | no | |
-| workspace | no | (this hub) |
+| workspace | yes | Hub `Makefile`, `.DEFAULT_GOAL := help` |
 | balance | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
 | config | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
 | containers | yes | git init + GitHub repo via GitHub MCP (gh not installed) |
@@ -126,15 +126,69 @@ document_repo) in addition to the canonical core.
 | Cleanup | `distclean` | clean + remove caches/builds/packs | toejam_and_earl |
 | Cleanup | `reset-scores` | Delete generated score file | toejam_and_earl |
 
-## 4. Conventions observed (to adopt in new projects)
+## 4. Canonical Makefile conventions (new projects and refactors)
 
-- `.DEFAULT_GOAL := help` — running plain `make` shows the target list.
-- `.PHONY` declares every target.
-- Help text uses `##` comments on target lines; `help` greets `grep -hE '^[a-z][a-z-]*:.*?## '`.
-- Variables are overridable with `?=` and documented in `help` (`VAR=$(VAR)`).
-- Container runtime is auto-detected (podman first, then docker), overridable via `CONTAINER_RUNTIME=...` — consistent with the permissions work (`docker`, `podman` allowed without asking).
-- Thin wrappers delegate to `scripts/*.sh` (photo_pipeline) or `make/*.mk` includes (mroffice, international_futebol_data) rather than inlining long recipes.
-- **GitHub repo creation / push:** the `gh` CLI is not installed on this machine. Per the MCP-first rule in AGENT.md, use the GitHub MCP server (`mcp/servers.json` → `github`) for any GitHub write actions (create repo, push, PR) rather than the `gh` CLI.
+### Default goal
+
+- Running plain `make` (no target, no arguments) **must** print help. Set
+  `.DEFAULT_GOAL := help` explicitly in the root `Makefile`; do not rely on
+  `help` merely being the first target.
+- `help` must be the documented entry point and should work from the repo root.
+
+### Split by functionality
+
+- Keep the root `Makefile` as a thin entry point: settings, includes, the
+  `help` target, and targets that truly span modules (e.g. `local-*`).
+- Put the rest in `mk/*.mk` (or `make/*.mk`) split by functional area — one
+  file per concern, e.g. `vars.mk`, `api.mk`, `web.mk`, `deploy.mk`,
+  `dev.mk`, `prod.mk`, `version.mk`. Include each from the root:
+  `include mk/vars.mk`, `include mk/api.mk`, …
+- Put shared variables and auto-detection in `vars.mk`; avoid duplicating
+  variables across modules.
+- Use `international_futebol_data` (`mk/*.mk`) as the split-by-functionality
+  reference, and `mroffice` (`make/*.mk`) as another example.
+- Every target must still be declared in `.PHONY` somewhere in the included
+  makefiles.
+
+### Help format
+
+- Each module and the root use the same `##@ Section` headings and
+  `## description` target comments. `help` reads `$(MAKEFILE_LIST)` so
+  included modules are listed automatically, grouped in the same functional
+  order as the includes.
+- Use `spotdata`'s `help` target as the canonical pattern: section headings
+  bold, **commands blue/cyan (`\033[36m`)**, descriptions white (default
+  terminal colour, reset with `\033[0m`), and current variable values printed
+  below the target list.
+
+```make
+.DEFAULT_GOAL := help
+
+##@ Setup
+
+init: ## create .env from .env.example if missing
+	cp .env.example .env
+
+help: ## list targets and current settings
+	@awk 'BEGIN{FS=":.*?## "} /^##@ /{printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-z][a-z-]*:.*?## /{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "  PYTHON=$(PYTHON)  DB=$(DB)"
+```
+
+- The awk rule `^[a-z][a-z-]*:.*?## ` matches target names and their `##`
+  descriptions; keep descriptions on the target line, with two spaces before
+  `##` per Make convention.
+- Variables are overridable with `?=` and documented in `help`
+  (`VAR=$(VAR)`).
+- Container runtime is auto-detected (podman first, then docker), overridable
+  via `CONTAINER_RUNTIME=...` — consistent with the permissions work
+  (`docker`, `podman` allowed without asking).
+- Thin wrappers delegate to `scripts/*.sh` (photo_pipeline) or included
+  `mk/*.mk` / `make/*.mk` modules rather than inlining long recipes.
+- **GitHub repo creation / push:** the `gh` CLI is not installed on this
+  machine. Per the MCP-first rule in AGENT.md, use the GitHub MCP server
+  (`mcp/servers.json` → `github`) for any GitHub write actions (create repo,
+  push, PR) rather than the `gh` CLI.
 
 ## 5. Recommended canonical core for a new project
 
@@ -157,5 +211,5 @@ backup      # dump db + media
 clean       # remove artifacts
 ```
 
-Refactoring existing sibling Makefiles to this canonical set is deliberately
-out of scope for this change.
+Refactoring existing sibling Makefiles to this canonical set is a separate
+change; new projects must follow it from the start.
