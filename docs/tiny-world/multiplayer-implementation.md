@@ -7,7 +7,7 @@
 | Stage | What you can demonstrate | Tested build | Review status |
 | --- | --- | --- | --- |
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
-| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · f6a083d](#02-test-results) | Awaiting review |
+| [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · e8c13fe](#02-test-results) | Awaiting review |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | Pending | — |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
@@ -97,6 +97,8 @@ Tiny World branch `feat/multiplayer-02`, commit `f6a083d`. Three browser windows
 After the game and database containers were recreated, the owner signed in and resumed Bramholt. The calendar still showed April of Year 9. All three owners, the 100-silver gift and the balance of 246,742,188.49 silver matched the previous session.
 
 All four `make demo-test` tests passed, including the Stage 1 exchange, AI takeover, simultaneous claims, automatic pause and recovery without a duplicate transfer. The game build and `npm test` passed. Both solo openings listed 118 nations. A new solo game in Harrowmere changed speed, paused, saved and reopened in March of Year 1.
+
+**Gift timing fix in `e8c13fe`.** In the three-player trial, Falkenau sent 100 silver to Almeria while March turned to April. The sender saw a dated receipt below **Send gift**. The treasury dropped by exactly 100 and Almeria saw one transfer. The receipt stayed visible after another player sent a gift. Replaying the same request in the automated test made no second payment.
 
 **Limits of 0.2.** This local demo starts worlds immediately and pauses them when empty. To reconnect, reload, sign in and resume. Scheduled starts and the slow clock follow in Stage 3. Automatic reconnection follows in Stage 4. This trial used three players. Stage 10 tests all 118 seats.
 
