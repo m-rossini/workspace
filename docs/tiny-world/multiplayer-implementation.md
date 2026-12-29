@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
-| [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · ec4b3f6](#03-test-results) | Awaiting review |
+| [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Awaiting review |
 | [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
@@ -113,6 +113,8 @@ All four `make demo-test` tests passed, including the Stage 1 exchange, AI takeo
 **Pass when** the reservation survives, both viewers see the same instant, and the world starts once on time without A. In the first minute the world advances four months with B present, zero when empty on **Pause** and one when empty on **Slow**. The first ruler to enter restores normal speed without a jump in the calendar.
 
 #### 0.3 test results
+
+**Map and sound in `5ed1bef`.** Choosing a nation highlights its territory and marks its capital with a shield, gold nameplate and dot. The placement check covered all 118 nations. The solo picker also showed the selected name in gold. In the browser trial, a short horn sounded once when Ravnheim’s scheduled world opened. Resuming the same world was silent.
 
 Tiny World branch `feat/multiplayer-03`, commit `ec4b3f6`. Two browser windows showed the same launch on 29 December 2026 at 19:20 in London and 14:20 in New York. The guest reserved Almeria, left and resumed before launch. Orders stayed closed until the scheduled time. The creator left all three worlds before they started.
 
