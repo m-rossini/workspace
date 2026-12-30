@@ -158,9 +158,13 @@ For example, if you repeatedly turn down profitable grain sales to protect winte
 
 The proposed AI player makes decisions for its own kingdom. Its goal is to improve the kingdom over time under the same rules and with the same information as a human ruler. The personal governor remains responsible for an absent owner's instructions. Independent play earns no points for a later human owner.
 
-Training takes place in separate campaigns using the Tiny World simulation. A player can try selling grain, keeping a winter reserve or negotiating a smaller sale. Later harvests, hunger, income and deliveries reveal which choices worked in those circumstances. Compare results across wealthy and poor starting positions. An increase in the treasury alone can hide a famine.
+Tiny World supports open-ended play. The learning player needs a goal for each training campaign, even when the human game has no finish line. A proposed first goal is to keep people fed through winter while honouring existing commitments. Grain stocks and silver help the ruler judge its options. The test measures what happened to people and whether deliveries arrived. A full granary alone earns no reward. Resilience is tested by repeating the exercise under a shock and observing the recovery.
+
+Personality is part of training. A defensive ruler might keep a reserve, an economic ruler might sell grain and secure replacement supplies, and a negotiating ruler might agree to deliver in stages. Each can learn when its usual approach fails. Compare them against the same goal and across different starting positions. A cautious ruler should still be able to recognise a safe sale.
 
 The server database retains tested strategies and their evaluation history. Each competitive world uses one published version throughout its life. The ruler can adapt to events it observes in that world. Private information and personal governor preferences stay separate from general learning.
+
+The initial allocation of nations will determine which crowns a learning player may occupy. This decision is deferred (Q16).
 
 ### 3.5 The creator chooses the clock when everyone leaves (Q2)
 
