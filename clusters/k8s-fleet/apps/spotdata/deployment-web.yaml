@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spotdata-web
+  namespace: default
+  labels:
+    app: spotdata-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spotdata-web
+  template:
+    metadata:
+      labels:
+        app: spotdata-web
+    spec:
+      # Data gravity: the SQLite DB lives on tengelmann.
+      nodeSelector:
+        kubernetes.io/hostname: tengelmann
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: web
+          image: 192.168.1.114:5000/spotdata/spotdata:1a6f2d90c7f6
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "8890"
+            - name: SPOTDATA_DB
+              value: /data/spotdata.db
+          envFrom:
+            - secretRef:
+                name: spotdata-env
+          ports:
+            - containerPort: 8890
+              name: http
+          readinessProbe:
+            tcpSocket:
+              port: 8890
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # The image bakes /app/.env unreadable for non-root; provide ours.
+            - name: dotenv
+              mountPath: /app/.env
+              subPath: .env
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: spotdata-dotenv
+        - name: data
+          hostPath:
+            path: /home/tengelmann/container-data-bound/spotdata/data
+            type: Directory

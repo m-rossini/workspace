@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: spotdata
+  namespace: default
+  labels:
+    app: spotdata-web
+spec:
+  type: ClusterIP
+  selector:
+    app: spotdata-web
+  ports:
+    - port: 8890
+      targetPort: 8890
+      protocol: TCP
+      name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: spotdata
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: spotdata.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: spotdata
+                port:
+                  number: 8890

@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spotdata-updater
+  namespace: default
+  labels:
+    app: spotdata-updater
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spotdata-updater
+  template:
+    metadata:
+      labels:
+        app: spotdata-updater
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tengelmann
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: updater
+          image: 192.168.1.114:5000/spotdata/spotdata:1a6f2d90c7f6
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync.py"]
+          env:
+            - name: SPOTDATA_DB
+              value: /data/spotdata.db
+          envFrom:
+            - secretRef:
+                name: spotdata-env
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # The image bakes /app/.env unreadable for non-root; provide ours.
+            - name: dotenv
+              mountPath: /app/.env
+              subPath: .env
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: spotdata-dotenv
+        - name: data
+          hostPath:
+            path: /home/tengelmann/container-data-bound/spotdata/data
+            type: Directory
