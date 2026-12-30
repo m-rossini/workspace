@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.4 · Stage 4 of 10 accepted.** Open `http://127.0.0.1:4182/game/` in two windows. Use a third window to test transferring control. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.5 · Stage 5 of 11 is ready to test.** Open `http://127.0.0.1:4182/game/` in two windows. Try Bramholt and Harrowmere. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -9,13 +9,14 @@
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
-| [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Accepted |
-| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
+| [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
+| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Awaiting review |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
 | [10](#10-fill-a-world) | Fill all 118 seats, recover after a mass reconnect and run a second world | Pending | — |
+| [11](#11-play-against-a-learning-ruler) | Challenge a reinforcement-learning player and compare it with the existing AI | Pending | Design discussion |
 
 Replace **Pending** with a tested build reference and its evidence only once the walkthrough passes. Record your verdict separately as **Accepted** or **Needs work**, with the failing step. Approval of the design is separate from acceptance of a running build.
 
@@ -40,10 +41,10 @@ Check the printed result as well as the exit status. Save continuity should say 
 
 ## How you will run each delivery
 
-**Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.10` for the ten planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
+**Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.11` for the eleven planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
-make demo STAGE=4
+make demo STAGE=5
 ```
 
 1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. The stage number selects the exercise. The recorded revision identifies the build. Use `make demo STAGE=1` to repeat the first exercise on the same port.
@@ -158,9 +159,29 @@ All six container tests passed, including rejection of a repeated gift reference
 
 **Build.** Extend shared play to the existing economy, crown accounts, domestic orders, dukes, trade controls and forecasts. Apply the same rules to both players. The current game gives the solo ruler special treatment when merchants decide what to sell abroad. Check how that affects supply when several crowns use the rule together.
 
-**Try it.** Use two neighbouring kingdoms with an active trade route. A previews a training order, then confirms it. B closes the border for a month and reopens it. Swap the two players in a fresh copy and repeat.
+**Try it.** Create as Bramholt, hold the calendar and join as Harrowmere. In Bramholt's **Orders**, preview training 100 weavers in the capital. Confirm and advance a month. In **Trade**, compare exports against the other side's imports. Harrowmere closes the border for one month and reopens it for the next. Swap the two players in a fresh copy and repeat. Try a new tax in **Orders** and change a duke's instructions in **Dukes**.
 
 **Pass when** previewing spends nothing, only A pays for A's order, and B cannot see A's draft or private accounts. Both see trade stop and resume on the prepared route. Changing which player created the world confers no trade advantage.
+
+#### 0.5 test results
+
+Tiny World `feat/multiplayer-05`, revision `af55074`. The multiplayer server runs the single-player kingdom simulation. The server prepares a private forecast on a copy using the same local forecast rules. The wider market and other rulers can change the result.
+
+In the browser trial, Bramholt's training preview left the treasury at 223,142,534.78 silver. Training 100 weavers cost an estimated 715 over twelve months. After confirmation and the first month, the order showed 9.17 spent. Harrowmere saw neither the draft nor the training order.
+
+| Month, Year 9 | Border | Bramholt exported | Harrowmere exported |
+| --- | --- | ---: | ---: |
+| April | Open | 50,803.81 | 96,123.44 |
+| May | Closed by Harrowmere | 0 | 0 |
+| June | Reopened | 73,187.81 | 258,683.09 |
+
+Each side's imports matched the other side's exports in silver. The automated trial reversed the creator and joining player and recovered identical crossing values and grain stocks. It also rejected a foreign county, a foreign duchy, a copied confirmation and a stale forecast.
+
+The browser trial changed a duke's instructions and a tax rate. After restarting the isolated server, Bramholt resumed in June with the duke's instructions and three months of training payments intact. Cancelling the order worked. Both solo opening choices remained available, including the 118-nation list.
+
+All seven container tests, the older village suite, the browser build and simulated SSH deployment checks passed. The solo kingdom save matched after three months. Border checks reported no bad numbers. The diplomacy test with the one-month save reopened the crossing after 43 months.
+
+The software renderer missed a heartbeat during initial testing. The two-window exercise paused rendering in the test browser to isolate the interface and game server. It did not measure sustained graphics performance or capacity with a full world.
 
 ### 6. Negotiate a shipment
 
@@ -205,6 +226,18 @@ All six container tests passed, including rejection of a repeated gift reference
 **Pass when** a full world admits returning owners, a new claim requires a free seat, and each world retains its own clock, economy and history. The successor inherits obligations while the previous owner keeps their points. Reconcile orders, payments and scores after recovery. Stop at the highest level that passes and publish the measured limit.
 
 **Proposed performance targets.** At each sustained load, acknowledge at least 95% of ordinary orders within two seconds and restore a normal returning player's view within ten seconds. Measure mass recovery separately. Report real human participation separately from simulated load. A test with 117 simulated players does not establish capacity for 118 people.
+
+### 11. Play against a learning ruler
+
+**Proposed build 0.11.** Introduce an independent [reinforcement-learning player](../../kb/tiny-world/multiplayer.md#independent-reinforcement-learning-player). Use the same simulation, information rights, order validation, costs and timing as human players. Keep the existing rules as a baseline and a fallback. Keep personal governors and their owners' preferences separate.
+
+**First exercise.** Have the existing court suggest legal responses to a grain request, including declining, accepting and negotiating a smaller shipment. Include a choice to wait when time permits. Give the player only the information available at the time. Simulate the next year with varied harvests, prices and border policies. A winter shortage can outweigh the immediate profit from selling more. Measure the kingdom's food security, solvency, living conditions and reliability against its own starting conditions.
+
+**How it learns.** Train in separate simulations. Reward the sequence of choices that led to a good outcome, including decisions made several months earlier. Begin with a small table of expected results by situation and action. Test the strategy against the existing ruler on unseen campaigns before adding taxes, training and diplomacy. Later trials can use self-play against older versions and varied rivals. Store training results and released versions in the server database. A live competitive world keeps the version it started with.
+
+**Try it.** Run both rulers from the same starting save and swap crowns. Inspect the reserve, offers, deliveries and welfare over the next twelve months. Repeat with an unexpected drought and a closed route. Restart the server and check the world still uses the same version. Compare a small importing kingdom with a large producer.
+
+**Pass when** the report shows an improvement over the baseline across unseen scenarios without trading widespread hunger or broken promises for profit. Check that the player never uses another crown's private plans or future outcomes. Keep its score separate from that of any later human owner. The role of the AI seat and the relative value of each outcome remain open for discussion.
 
 ## Delivery and review
 
