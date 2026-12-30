@@ -11,6 +11,18 @@ sync tooling live here. Never use absolute local paths: derive the repo root
 from this file's location and treat siblings as "the directories next to
 this repo", so the tree works wherever it is cloned.
 
+## Before working on any project
+
+For every project task, check the project's documentation, knowledge base and
+ontology before planning, answering questions or making changes.
+
+1. Read the project README and the relevant documents in the project's own
+   `docs/` and the hub's `docs/<project>/`.
+2. Read the project's hub knowledge base at `kb/<project>/README.md`, follow
+   the pages relevant to the task and read `kb/<project>/ontology.md`.
+3. Use the project's terms and agreed rules. If a source is missing, continue
+   with the available material. Flag any gaps or conflicts that affect the task.
+
 ## Sources of truth
 
 - Each project has its own knowledge base (KB) and ontology in this workspace hub.

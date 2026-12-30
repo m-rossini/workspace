@@ -18,7 +18,7 @@ Local saves and shared campaigns stay separate. Switching to Single-player leave
 | Decision | Rule |
 | --- | --- |
 | Q1. Joining | Anyone can choose any unclaimed crown at any time. A disconnected owner's crown stays reserved. |
-| Q2. Time | Once the campaign starts, time runs normally with at least one human ruler connected. At creation, the creator chooses whether the world pauses or slows with nobody online. |
+| Q2. Time | Unless manually held, time runs normally with at least one human ruler connected. At creation, the creator chooses whether the world pauses or slows with nobody online. |
 | Q3. Delegation | AI governs for absent players. Each player chooses their AI's authority and personality on joining and can change them at any time. |
 | Q4. Scoring | Keep human and AI points separate and show both alongside their combined total. Record player, crown and connection history to support statistics. |
 | Q5. Learning | Let governors learn from experience and test new strategies before considering generative AI. Distinguish general training, knowledge of a world and the owner's preferences. |
@@ -87,7 +87,7 @@ Early arrivals also get first choice of kingdoms. Show newcomers what they are i
 
 **Scheduled worlds.** Players can reserve a crown and set up their AI before the start. They can leave and come back without losing the reservation. While waiting, the calendar stays still, orders are closed and nobody earns points or playtime.
 
-At the scheduled time the world starts automatically, even if the creator is away. Owners present in the waiting room take control. AI represents absent owners. If nobody is present, the world starts paused or at reduced speed according to the creator's choice. A later arrival can resume a paused world. An early arrival cannot start a scheduled one.
+At the scheduled time the world starts automatically, even if the creator is away. Owners present in the waiting room take control. AI represents absent owners. If nobody is present, the world starts paused or at reduced speed according to the creator's choice. A later arrival automatically resumes a world paused because it was empty. An early arrival cannot start a scheduled one.
 
 One person may hold one crown per world. A world with 118 owners is full even if all of them are away. New players can choose another world or create one.
 
@@ -166,7 +166,13 @@ The server database retains tested strategies and their evaluation history. Each
 
 The initial allocation of nations will determine which crowns a learning player may occupy. This decision is deferred (Q16).
 
-### 3.5 The creator chooses the clock when everyone leaves (Q2)
+### 3.5 The shared clock (Q2, Q17–Q19)
+
+Any connected ruler can pause the world. Each guest may do so once every ten real minutes in that world, measured from the start of their last pause. The creator can pause without a limit. All rulers see who paused.
+
+A manual pause lasts until the ruler who paused or the creator resumes the clock. Only the creator can advance a held calendar one month at a time. Each step leaves the calendar held. These rights and the waiting period survive a disconnect, a change of device or a server restart.
+
+When the clock is running, the following rules govern automatic changes of pace.
 
 At creation, publish one of the two rules below. It takes effect from the start of the campaign. Count only owners connected to govern this world. Browsing the directory, viewing a read-only screen or playing solo cannot keep the shared clock running at normal speed.
 
