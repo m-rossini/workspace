@@ -69,6 +69,7 @@ All scripts resolve paths from their own location; run them from this repo.
 | "sync fleet" | `./scripts/sync-fleet.sh [--check] [--install-agents]` (all machines in `machines.txt`) |
 | "deploy app `<name>`" | `kubectl apply -f clusters/k8s-fleet/apps/<name>/` (manifests live in this hub; see [docs/kubernetes.md](docs/kubernetes.md)) |
 | "check kube" | `kubectl get nodes,pods -A -o wide` |
+| "show my apps" / "kube apps" | `./scripts/kube-apps.sh` (apps under `clusters/k8s-fleet` + access ports + `kubectl get pods -A -o wide`) |
 | "push images" / "push registry" | `make push` in any sibling project (tags `192.168.1.114:5000/<project>/...`, pushes) — see [docs/container-registry.md](docs/container-registry.md) |
 
 ## MCP servers — use these first

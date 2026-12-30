@@ -14,7 +14,7 @@ ARGS ?=
 	plugins-check plugins-sync \
 	skills-sync \
 	mcp-distribute mcp-collect mcp-remove \
-	fleet-check fleet-sync fleet-install-agents \
+	fleet-check fleet-sync fleet-install-agents kube-apps \
 	checkpoint-take checkpoint-list checkpoint-rename checkpoint-close \
 	ports
 
@@ -82,6 +82,9 @@ mcp-remove: ## Remove an MCP server everywhere (MCP=<name>)
 
 fleet-check: ## Report fleet status without changes
 	./scripts/sync-fleet.sh --check
+
+kube-apps: ## Show hub-deployed apps, access ports and the cluster pod layout
+	./scripts/kube-apps.sh
 
 fleet-sync: ## Sync the fleet
 	./scripts/sync-fleet.sh
