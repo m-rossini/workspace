@@ -12,6 +12,21 @@ This ontology describes the medieval kingdom game covered by the [Tiny World kno
 | County | Contains **settlements** that share a **market** and its prices. In the empty world, a county can be unclaimed or change hands between crowns. |
 | Settlement | A village, town or city with its own people, livelihoods and history. People can move between settlements as opportunities change. |
 
+## How does a crown direct its dukes?
+
+A **duke or duchess** manages one duchy. The crown sets a standing **instruction** for that duchy. The **current aim** is the confirmed instruction. It stays in effect until the crown changes it. An individual **order** starts a specific project.
+
+Dukes consider new projects every three game months. Their ability, loyalty, local needs and available funds influence whether they act. The **purse** is the share of local revenue available for their projects. The same instructions apply to every player-owned crown in a shared world.
+
+| Instruction | What the duke prioritizes |
+| --- | --- |
+| As they see fit | Choose projects according to their own temperament. |
+| Feed everyone | Relieve hunger, buy grain for the crown's reserves when it is cheap and release reserves when prices are high. |
+| Grow the trades | Train workers and expand workshops to meet demand. |
+| Better roads | Improve connections between towns and relieve congestion on roads, bridges and at ports. |
+| Raise soldiers | Increase the local military levy where recruitment is low. |
+| Nothing without you | Start no new projects. Existing orders continue. Restricting autonomy costs loyalty immediately and each month the restriction remains. |
+
 ## How do goods reach people?
 
 | Concept | Relationships |
@@ -52,3 +67,16 @@ Play mode, shared world and reservation describe the [accepted design for starti
 | Reign | Begins when the campaign starts or the owner claims the crown, whichever comes later. It lasts until release and can span several sessions and periods of AI control. |
 | Play session | A period of direct human control in one world. Reconnecting after an absence starts another session in the same reign. |
 | Score | An account of results during a reign. Human and AI decisions earn separate scores. Their sum is the combined score. |
+
+## Who controls time in a shared world?
+
+Each shared world has one **calendar**. A month passes for all crowns together, including crowns governed by AI. A scheduled world waits for its announced start. After launch, a manual pause takes precedence over the creator's rule for an empty world.
+
+| Concept | Rule |
+| --- | --- |
+| Running clock | Time passes automatically. Each world keeps its own pace. |
+| Manual pause or hold | Any connected human ruler can stop the calendar for everyone. All rulers can see the name and crown of the person who paused. A month already being resolved finishes first. |
+| Pause allowance | Each guest can start one pause per ten real minutes in that world, measured from the start of their previous pause. The creator is exempt. The allowance follows the ruler across reconnects and restarts. |
+| Resume | Only the ruler who paused or the creator can restart the clock. A manual pause has no time limit. If both are away, it lasts until one returns and resumes play. |
+| Advance one month | Only the creator can take this action, and only during a manual pause. One month passes for everyone. The same pause remains in effect. |
+| Empty world | With no human rulers connected, an otherwise running world pauses or slows according to the creator's choice. A returning ruler restores normal speed automatically. A manual hold still requires an explicit resume. |

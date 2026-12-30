@@ -11,7 +11,7 @@
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Merged |
-| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 1d7ebbe](#06-test-results) | Awaiting review |
+| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 781d2e4](#06-test-results) | Awaiting review |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
@@ -198,11 +198,17 @@ The software renderer missed a heartbeat during initial testing. The two-window 
 
 **Pass when** only B wins, both sides agree on quantity and price, and the advance and final payment add up to the agreed amount for the delivered goods. The blocked case reports the shortfall and correct refund once. Nobody needs to wait for a random AI decision.
 
-**Check the clock (Q17–Q19).** Have Calder run the clock. Bramholt can pause it. Hellsworth sees who paused and cannot take over the pause, resume it or advance time. Bramholt can resume. Check that Bramholt now sees a countdown and Hellsworth can still pause. Calder can always resume, can pause without a cooldown and can advance a held calendar for everyone.
+**Check the clock (Q17–Q19).** Have Calder run the clock and Bramholt pause it. Scroll down in each window. The banner should still show the player name and Bramholt, with **(you)** only in Bramholt’s window. Hellsworth cannot take over the pause, resume it or advance time. Have Bramholt resume and check that Bramholt sees a countdown. Hellsworth can still pause. Calder can always resume, can pause without a cooldown and can advance a held calendar for everyone.
+
+**Check delegation.** Open **Dukes**, select a duchy and read the description under each of the [six instructions](../../kb/tiny-world/ontology.md#how-does-a-crown-direct-its-dukes). Pick a different priority. The **Current aim** should change only after **Preview instruction → Confirm order**.
 
 #### 0.6 test results
 
-**Clock controls in `1d7ebbe`.** A two-window trial verified synchronized advancement, guest pause and resume, the visible cooldown and creator control after returning. The database test verified that the pause and the individual cooldown survive a restart. The guest could pause at ten minutes and was refused one millisecond before then. The calendar remained held after twenty minutes without a resume command.
+**Clock and duke checks.** Three windows showed the correct player and crown while scrolled down, including on a phone-sized screen. The creator advanced one month during a guest's pause and the same guest remained visible. In a two-world trial, pausing while the other world advanced took 4.24 seconds before the fix. On the final local build it took 146 milliseconds to pause and 12 milliseconds to resume. A pause requested during the same world's automatic month change took effect when that month finished.
+
+The database test verified that the pause and the individual cooldown survive a restart. The guest could pause at ten minutes and was refused one millisecond before then. The calendar remained held after twenty minutes without a resume command.
+
+Under controlled conditions, Calder and Valdoro raised local levies, Bramholt bought cheap grain and Hellsworth released reserves when grain was expensive. The browser trial checked every description and confirmed **Raise soldiers** in Bramholt.
 
 Tiny World `feat/multiplayer-06`, shipment revision `2de880b`. Both three-window trials used the shared kingdom simulation. After the interrupted acceptance, Calder and Bramholt saw the same agreement. The competing supplier could no longer accept it.
 
@@ -213,7 +219,7 @@ Tiny World `feat/multiplayer-06`, shipment revision `2de880b`. Both three-window
 
 All amounts are silver. In a separate trial, the border closed after 337.5 of 1,000 grain arrived. The buyer paid 675 silver net and received 397.50 back from the original 600.
 
-All ten multiplayer container tests passed in `1d7ebbe`, including clock permissions, partial delivery, restarts before movement and after settlement, an expired invitation and a gift funded by an advance. The shipment build also passed checks for solo save continuity, borders, diplomacy, villages, simulated SSH deployment and database transfers. The browser tests paused map drawing on the software renderer. They did not measure rendering performance or full-world capacity.
+All twelve multiplayer container tests passed, including clock permissions, concurrent worlds, duke instructions, partial delivery, restarts before movement and after settlement, an expired invitation and a gift funded by an advance. The final image also passed the three focused tests for reconnects, pauses and concurrent worlds. The village suite and three-month solo save comparison passed. The earlier shipment build passed the border, diplomacy, simulated SSH deployment and database transfer checks. The browser tests paused map drawing on the software renderer. They did not measure rendering performance or full-world capacity.
 
 ### 7. Choose your AI
 
