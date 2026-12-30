@@ -16,15 +16,19 @@ spec:
       labels:
         app: minidlna
     spec:
+      # Owner decision: minidlna runs on rossini (media lives there).
       nodeSelector:
         kubernetes.io/hostname: rossini
+      # DLNA needs SSDP (UDP 1900) and multicast on the LAN, like the old quadlet.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      # The image turns every MINIDLNA_* env var into minidlna.conf lines;
+      # k8s injects service vars like MINIDLNA_PORT_8200_TCP, which breaks it.
+      enableServiceLinks: false
       containers:
         - name: minidlna
           image: docker.io/vladgh/minidlna:latest
           imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8200
-              name: http
           env:
             - name: MINIDLNA_MEDIA_DIR
               value: "V,/opt/Videos"
@@ -40,6 +44,13 @@ spec:
           volumeMounts:
             - name: minidlna-cache
               mountPath: /var/cache/minidlna
+            - name: minidlna-media
+              mountPath: /opt/Videos
+              readOnly: true
       volumes:
         - name: minidlna-cache
           emptyDir: {}
+        - name: minidlna-media
+          hostPath:
+            path: /home/rossini/Videos
+            type: Directory
