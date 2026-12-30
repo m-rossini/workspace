@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: futebol-api
+  namespace: default
+  labels:
+    app: futebol-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: futebol-api
+  template:
+    metadata:
+      labels:
+        app: futebol-api
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: boyz
+      enableServiceLinks: false
+      containers:
+        - name: api
+          image: 192.168.1.114:5000/international_futebol_data/api:d47117364120
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7531
+              name: http
+          env:
+            - name: DATA_DIR
+              value: /data
+            - name: OTEL_SERVICE_NAME
+              value: futebol-api
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://openobserve:5080/api/default
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+            - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
+              value: "true"
+            - name: DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef: { name: futebol-api-env, key: DEEPSEEK_API_KEY }
+          readinessProbe:
+            httpGet: { path: /health, port: 7531 }
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          hostPath:
+            path: /opt/futebol/data
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: futebol-api
+  ports:
+    - port: 7531
+      targetPort: 7531
+      name: http

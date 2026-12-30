@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: futebol-web
+  namespace: default
+  labels:
+    app: futebol-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: futebol-web
+  template:
+    metadata:
+      labels:
+        app: futebol-web
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: boyz
+      enableServiceLinks: false
+      containers:
+        - name: web
+          image: 192.168.1.114:5000/international_futebol_data/web:ecb7ba4bd085
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: http
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3000"
+            - name: NEXT_PUBLIC_API_URL
+              value: http://api:7531
+            - name: NEXT_PUBLIC_OBS_PROVIDER
+              value: openobserve
+            - name: NEXT_PUBLIC_OBS_ENDPOINT
+              value: ""
+            - name: NEXT_PUBLIC_OBS_ORG
+              value: default
+            - name: NEXT_PUBLIC_OBS_STREAM
+              value: web_events
+            - name: OBS_PROXY_URL
+              value: http://openobserve:5080/api
+            - name: OBS_BASIC_AUTH
+              valueFrom:
+                secretKeyRef: { name: futebol-web-env, key: OBS_BASIC_AUTH }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: futebol-web
+  ports:
+    - port: 3000
+      targetPort: 3000
+      name: http

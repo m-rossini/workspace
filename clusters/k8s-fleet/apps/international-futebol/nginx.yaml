@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: futebol-nginx-conf
+  namespace: default
+data:
+  futebol-dev.conf: |
+    # Placeholder: deploy with the real file:
+    #   kubectl create configmap futebol-nginx-conf -n default \
+    #     --from-file=futebol-dev.conf=clusters/k8s-fleet/apps/international-futebol/nginx/futebol-dev.conf \
+    #     --dry-run=client -o yaml | kubectl apply -f -
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: futebol-nginx
+  namespace: default
+  labels:
+    app: futebol-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: futebol-nginx
+  template:
+    metadata:
+      labels:
+        app: futebol-nginx
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: boyz
+      enableServiceLinks: false
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: futebol-dev.conf
+      volumes:
+        - name: conf
+          configMap:
+            name: futebol-nginx-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: futebol-nginx
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: futebol
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: futebol.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx
+                port:
+                  number: 80

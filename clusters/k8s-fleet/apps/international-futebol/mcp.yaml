@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: futebol-mcp
+  namespace: default
+  labels:
+    app: futebol-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: futebol-mcp
+  template:
+    metadata:
+      labels:
+        app: futebol-mcp
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: boyz
+      enableServiceLinks: false
+      containers:
+        - name: mcp
+          image: 192.168.1.114:5000/international_futebol_data/api:d47117364120
+          imagePullPolicy: IfNotPresent
+          command: ["python", "football_stats/mcp_server.py", "--transport", "streamable-http", "--port", "7532"]
+          ports:
+            - containerPort: 7532
+              name: http
+          env:
+            - name: API_BASE_URL
+              value: http://api:7531
+            - name: MCP_REQUEST_TIMEOUT
+              value: "30"
+            - name: OTEL_SERVICE_NAME
+              value: futebol-mcp
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://openobserve:5080/api/default
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: futebol-mcp
+  ports:
+    - port: 7532
+      targetPort: 7532
+      name: http
