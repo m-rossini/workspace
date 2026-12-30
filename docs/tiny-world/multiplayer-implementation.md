@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.3 · Stage 3 of 10 accepted.** Open `http://127.0.0.1:4182/game/` in two windows. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.4 · Stage 4 of 10 is ready to test.** Open `http://127.0.0.1:4182/game/` in two windows. Use a third window to test transferring control. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -8,8 +8,8 @@
 | --- | --- | --- | --- |
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
-| [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Accepted |
-| [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | Pending | — |
+| [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
+| [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | [0.4 · db2c9ce](#04-test-results) | Awaiting review |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
@@ -43,7 +43,7 @@ Check the printed result as well as the exit status. Save continuity should say 
 **Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.10` for the ten planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
-make demo STAGE=3
+make demo STAGE=4
 ```
 
 1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. The stage number selects the exercise. The recorded revision identifies the build. Use `make demo STAGE=1` to repeat the first exercise on the same port.
@@ -132,9 +132,23 @@ All five container tests passed. They covered a restart before launch, a start 3
 
 **Build.** Add automatic retries, an explicit control indicator, AI handover, a return briefing and confirmed device transfer. Record joins, departures, recoveries and control changes now so later statistics have a history.
 
-**Try it.** With B online, use the demo to cut A's connection just after a gift is accepted but before A sees the reply. Wait for AI control, reconnect and inspect the receipt. Repeat with a brief interruption, then transfer A to another device or profile. Finally disconnect both rulers.
+**Try it.** Join the same world on two accounts and choose **Hold calendar** to isolate the gift from monthly income. Open **Connection testing · Demo** in A’s window.
+
+1. Select **Disconnect on next order** and send 100 silver to B. The server saves the payment before cutting the connection. Wait for B to see **AI governing** beside A’s crown. Select **Restore connection** in A’s window. Check the receipt, ledger and both treasuries.
+2. Try **Disconnect for 5s**. The server allows 10 seconds after detecting a drop. A should recover the same session.
+3. Choose **Run clock** and **Disconnect for 60s**. B keeps playing. A automatically returns to a briefing with the last gift, treasury changes, recent AI orders and the next supply request deadline when available.
+4. Sign in as A in a third window. Select **My worlds → Resume**. Cancel once, then confirm **Take control here**. Only the new window should accept orders for A.
+5. Click **Disconnect now** in both active windows. After the grace period the world pauses or slows. Use **Restore connection** to resume. After a server restart or more than 15 minutes away following handover, sign in again and resume the same crown.
 
 **Pass when** there is one payment, one confirmed absence and one return for the long interruption. A brief recovery adds no absence. Only one device can issue orders. B keeps playing throughout A's absence. When both leave, the selected clock policy applies.
+
+#### 0.4 test results
+
+Tiny World branch `feat/multiplayer-04`, commit `db2c9ce`. In the two-window trial, Bramholt sent 100 silver to Harrowmere. The connection dropped before the receipt arrived. Harrowmere saw a single payment and AI control. On return, Bramholt’s treasury had fallen from 476,522,062.40 to 476,521,962.40. The five-second drop kept the same session. The 60-second drop triggered AI control and an automatic return briefing. A third window confirmed the transfer and the previous window showed a read-only snapshot.
+
+All six container tests passed, including rejection of a repeated gift reference, restart recovery, the two empty-world policies and rejection of the previous device’s credentials. The solo tests, browser build, database transfer and recovery tests and simulated SSH deployment checks passed. The local upgrade retained the three accounts, four worlds, ten claimed crowns and four gifts.
+
+**Test conditions.** The browser trial limited map rendering after entry to reduce load on the software renderer. A separate socket closure without the demo controls triggered automatic recovery. A physical network outage and a transfer across separate machines remain untested.
 
 ### 5. Govern your own kingdom
 
