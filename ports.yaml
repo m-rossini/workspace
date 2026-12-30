@@ -74,6 +74,11 @@ projects:
       web: 4180
       multiplayer: 4182
 
+  # ─── k8s-fleet — k3s cluster (control plane on perez/WSL) ───
+  k8s-fleet:
+    services:
+      k3s-api: 6443
+
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}
   photo_pipeline: {}
