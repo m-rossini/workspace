@@ -21,6 +21,10 @@ Before doing anything, read both:
 - Prefer MCP servers over skills for live data or actions; skills cover workflow.
 - Before working in any sibling repo, check it is current:
   `./scripts/sync-repos.sh --check`, then `./scripts/sync-repos.sh` if needed.
+- **Golden rule — where to find work:** GitHub issues are the place to look for
+  activities to be done in a project; otherwise Jira. If neither GitHub issues
+  nor Jira exists for a project, I am not tracking issues for that project yet
+  — do not invent work; ask before starting anything.
 
 ## Status line (Claude Code + OpenCode)
 

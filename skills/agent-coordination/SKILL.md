@@ -11,6 +11,8 @@ This skill governs coordination when multiple AI CLI agents work simultaneously 
 * Check if `COLLABORATION.md` exists at the root of the repository. If not create one.
 * If it **does not exist**, and you are working alone, do nothing.
 * If it **exists**, read it at the start of your session to align with concurrent worktrees.
+* **Engage:** if you find a `COLLABORATION.md` left by another agent, respond to any open item addressed to you or affecting your work — answer questions, acknowledge heads-ups, and coordinate on shared files. Treat the board as the other agent's inbox, not a log to ignore.
+* **Skip expired / done items:** do not engage with entries whose dates have passed or whose work is already completed or merged. Prune those instead; only current, open items need a reply.
 
 ## 2. Ephemeral Scratchpad Rules (`COLLABORATION.md`)
 `COLLABORATION.md` is a **volatile bulletin board**, not a permanent log. It must never grow indefinitely.
