@@ -88,6 +88,9 @@ projects:
       portal: 30800
       spotdata: 30810
       futebol: 30820
+      oga-web: 30830
+      oga-api: 30831
+      oga-pgadmin: 30832
 
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}

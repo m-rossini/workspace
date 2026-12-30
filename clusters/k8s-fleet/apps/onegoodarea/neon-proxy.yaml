@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oga-neon-proxy
+  namespace: onegoodarea
+  labels:
+    app: oga-neon-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oga-neon-proxy
+  template:
+    metadata:
+      labels:
+        app: oga-neon-proxy
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tengelmann
+      enableServiceLinks: false
+      containers:
+        - name: neon-proxy
+          image: 192.168.1.114:5000/onegoodarea/neon-compat-proxy:761da43cfc3b
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 55433
+              name: http
+          env:
+            - name: POSTGRES_USER
+              value: oga_user
+            - name: POSTGRES_PASSWORD
+              value: oga_test_password_local
+            - name: POSTGRES_DB
+              value: oga_local
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: DEBUG
+              value: "true"
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: neon-proxy
+  namespace: onegoodarea
+spec:
+  type: ClusterIP
+  selector:
+    app: oga-neon-proxy
+  ports:
+    - port: 55433
+      targetPort: 55433
+      name: http

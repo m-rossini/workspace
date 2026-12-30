@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oga-postgres
+  namespace: onegoodarea
+  labels:
+    app: oga-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oga-postgres
+  template:
+    metadata:
+      labels:
+        app: oga-postgres
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tengelmann
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: 192.168.1.114:5000/onegoodarea/postgres:4188473cf4b8
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: pg
+          env:
+            - name: POSTGRES_DB
+              value: oga_local
+            - name: POSTGRES_USER
+              value: oga_user
+            - name: POSTGRES_PASSWORD
+              value: oga_test_password_local
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "oga_user", "-d", "oga_local"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          hostPath:
+            path: /home/tengelmann/container-data-bound/onegoodarea/postgres
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: onegoodarea
+spec:
+  type: ClusterIP
+  selector:
+    app: oga-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: pg

@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oga-api
+  namespace: onegoodarea
+  labels:
+    app: oga-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oga-api
+  template:
+    metadata:
+      labels:
+        app: oga-api
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: tengelmann
+      enableServiceLinks: false
+      containers:
+        - name: api
+          image: 192.168.1.114:5000/onegoodarea/api:8813a9bcbfd5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: PORT
+              value: "8080"
+            - name: DATABASE_URL
+              value: postgres://oga_user:oga_test_password_local@postgres:5432/oga_local
+            - name: NEON_FETCH_ENDPOINT
+              value: http://neon-proxy:55433/sql
+            - name: AUTH_SECRET
+              value: replace-me
+            - name: NEXTAUTH_URL
+              value: http://192.168.1.123:30830
+            - name: OGA_EMAIL_PROVIDER
+              value: mailhog
+            - name: OGA_EMAIL_HOST
+              value: mailhog
+            - name: OGA_SIGNALS_API
+              value: "true"
+            - name: OGA_SIGNALS_STORE_MODE
+              value: store-first
+            - name: CRON_SECRET
+              value: replace-me
+            - name: OGA_LOG_LEVEL
+              value: info
+            - name: STRIPE_SECRET_KEY
+              value: sk_test_mock
+            - name: STRIPE_WEBHOOK_SECRET
+              value: whsec_test_mock
+            - name: STRIPE_API_BASE_URL
+              value: http://stripe-mock:12111
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "2", memory: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: onegoodarea
+spec:
+  type: NodePort
+  selector:
+    app: oga-api
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30831
+      name: http
