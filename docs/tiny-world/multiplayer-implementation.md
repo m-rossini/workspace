@@ -9,7 +9,7 @@
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
-| [4](#4-disconnect-and-reconnect) | Lose the connection mid-order and recover the same crown | [0.4 · db2c9ce](#04-test-results) | Awaiting review |
+| [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Awaiting review |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
@@ -136,13 +136,17 @@ All five container tests passed. They covered a restart before launch, a start 3
 
 1. Select **Disconnect on next order** and send 100 silver to B. The server saves the payment before cutting the connection. Wait for B to see **AI governing** beside A’s crown. Select **Restore connection** in A’s window. Check the receipt, ledger and both treasuries.
 2. Try **Disconnect for 5s**. The server allows 10 seconds after detecting a drop. A should recover the same session.
-3. Choose **Run clock** and **Disconnect for 60s**. B keeps playing. A automatically returns to a briefing with the last gift, treasury changes, recent AI orders and the next supply request deadline when available.
+3. Choose **Run clock** and **Disconnect for 60s**. B keeps playing. A returns to a briefing with the AI takeover time, number of months governed and the time control returned. Check **You have control**. Open **Crown history** and look for **AI governed this month**, then **AI handed control back** and **You resumed control**. After the next month ends, check **You governed this month**. The newest entry appears first.
 4. Sign in as A in a third window. Select **My worlds → Resume**. Cancel once, then confirm **Take control here**. Only the new window should accept orders for A.
 5. Click **Disconnect now** in both active windows. After the grace period the world pauses or slows. Use **Restore connection** to resume. After a server restart or more than 15 minutes away following handover, sign in again and resume the same crown.
 
 **Pass when** there is one payment, one confirmed absence and one return for the long interruption. A brief recovery adds no absence. Only one device can issue orders. B keeps playing throughout A's absence. When both leave, the selected clock policy applies.
 
 #### 0.4 test results
+
+**Crown history in `9d8acda` (Q13 A).** In a separate two-player trial, Bramholt’s return briefing and PostgreSQL both counted 11 months under AI control. No new orders or requests were issued during those months. The next completed month showed human control. Bramholt then sent 100 silver and Harrowmere saw the payment. With both rulers away under **Pause**, the briefing correctly recorded a handover with no intervening month. In the browser, **Older** reached the original join and **Latest** returned to the current month.
+
+All six container tests passed with the extended history checks. These cover actual AI orders, grace-period control, history privacy and pagination, both empty-world clock policies, a device transfer and a service interruption. The server distinguishes a restart from a player disconnect. The browser reports failed network retries when it can reach the server again. The upgrade preserved earlier events. Historical months before this build have no per-month controller record.
 
 Tiny World branch `feat/multiplayer-04`, commit `db2c9ce`. In the two-window trial, Bramholt sent 100 silver to Harrowmere. The connection dropped before the receipt arrived. Harrowmere saw a single payment and AI control. On return, Bramholt’s treasury had fallen from 476,522,062.40 to 476,521,962.40. The five-second drop kept the same session. The 60-second drop triggered AI control and an automatic return briefing. A third window confirmed the transfer and the previous window showed a read-only snapshot.
 
