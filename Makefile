@@ -19,7 +19,7 @@ ARGS ?=
 	ports
 
 help: ## Show available commands and variables
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN{FS=":.*?## "} /^##@ /{printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-z][a-z-]*:.*?## /{printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\nVariables:\n"
 	@printf "  REPO=<name>    sibling repo for repo-sync\n"
 	@printf "  SKILL=<name>   one skill for skills-sync (all if empty)\n"
@@ -27,11 +27,15 @@ help: ## Show available commands and variables
 	@printf "  NAME=<label>   checkpoint name for checkpoint-rename\n"
 	@printf "  ARGS=\"...\"     extra args for scan\n"
 
+##@ Sync
+
 full-sync: ## Full sync: agents, skills, plugins, MCP distribute, repos (non-interactive)
 	./ai-sync --non-interactive
 
 sync-interactive: ## Open the interactive sync menu
 	./ai-sync
+
+##@ Repositories
 
 repos-check: ## Fetch and report sibling repo status (no pulls)
 	./scripts/sync-repos.sh --check
@@ -46,11 +50,15 @@ repo-sync: ## Sync one sibling repo (REPO=<name>)
 	@test -n "$(REPO)" || { echo "REPO is required (e.g. make repo-sync REPO=bns)"; exit 1; }
 	./scripts/sync-repos.sh "$(REPO)"
 
+##@ Projects
+
 scan: ## Find untracked sibling directories (asks to add)
 	./scripts/scan-new-projects.sh $(ARGS)
 
 scan-check: ## List untracked sibling directories without asking
 	./scripts/scan-new-projects.sh --check
+
+##@ Agents & plugins
 
 agents-check: ## Report installed agent CLIs
 	./scripts/install-agents.sh --check
@@ -70,6 +78,8 @@ plugins-sync: ## Install or refresh the Ponytail plugin
 skills-sync: ## Sync skills (SKILL=<name> for one, empty for all)
 	./scripts/sync-skills.sh $(SKILL)
 
+##@ MCP servers
+
 mcp-distribute: ## Distribute MCP servers from hub to agents (MCP=<name> optional)
 	./scripts/sync-mcp-distribute.py $(MCP)
 
@@ -80,17 +90,23 @@ mcp-remove: ## Remove an MCP server everywhere (MCP=<name>)
 	@test -n "$(MCP)" || { echo "MCP is required (e.g. make mcp-remove MCP=playwright)"; exit 1; }
 	./scripts/sync-mcp-remove.py "$(MCP)"
 
+##@ Fleet
+
 fleet-check: ## Report fleet status without changes
 	./scripts/sync-fleet.sh --check
-
-kube-apps: ## Show hub-deployed apps, access ports and the cluster pod layout
-	./scripts/kube-apps.sh
 
 fleet-sync: ## Sync the fleet
 	./scripts/sync-fleet.sh
 
 fleet-install-agents: ## Sync the fleet and install missing agents
 	./scripts/sync-fleet.sh --install-agents
+
+##@ Kubernetes
+
+kube-apps: ## Show hub-deployed apps, access ports and the cluster pod layout
+	./scripts/kube-apps.sh
+
+##@ Session checkpoints
 
 checkpoint-take: ## Collect current agent sessions into .checkpoint
 	./checkpoint take
@@ -104,6 +120,8 @@ checkpoint-rename: ## Rename this session checkpoint (NAME=<label>)
 
 checkpoint-close: ## Mark this session checkpoint closed
 	./checkpoint close
+
+##@ Ports
 
 ports: ## Regenerate ports.mk from ports.yaml
 	python3 scripts/gen-ports-mk.py
