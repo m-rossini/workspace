@@ -19,6 +19,9 @@ this repo", so the tree works wherever it is cloned.
 - Skills: `skills/` in this repo (canonical). `skills/synced/` is a generated
   cache — never edit it, never treat it as source.
 - MCP servers: `mcp/servers.json` in this repo (canonical).
+- Container data policy: [docs/container-data.md](docs/container-data.md) —
+  persistent app data is bind-mounted under `~/container-data-bound/<project>/`;
+  only observability stores may use volumes, with explicit `<tool>-<project>` names.
 - Agent CLIs and the Ponytail plugin are per-machine *targets*, installed by
   `scripts/install-agents.sh` and `scripts/sync-plugins.sh`.
 - Agent machines (`~/.claude/skills/`, `~/.codex/skills/`, `~/.config/opencode/…`)
@@ -37,6 +40,8 @@ All scripts resolve paths from their own location; run them from this repo.
 | "sync repo `<name>`" | `./scripts/sync-repos.sh <name>` |
 | "scan new projects" | `./scripts/scan-new-projects.sh [--check]` (find untracked sibling dirs, ask to add; `.sync-ignore` remembers no) |
 | "clean images" | `cd ../containers && ./clean-images [pattern] [--yes] [--dry-run]` (default `oga-test-ar-*`; `--yes` skips confirmation, `--dry-run` lists only) |
+| "audit container data" | `./scripts/container-data.sh audit` (sizes, named vs anonymous volumes, df/du gap) |
+| "reclaim docker space" | `./scripts/container-data.sh prune-images` then `./scripts/container-data.sh prune-volumes` (anonymous volumes only; named kept — see [docs/container-data.md](docs/container-data.md)) |
 | "install agents" / "update agents" | `./scripts/install-agents.sh [--check] [--upgrade]` (official installers) |
 | "sync plugins" / "install ponytail" | `./scripts/sync-plugins.sh [--check]` (Claude, Codex, OpenCode) |
 | "full sync" | `./ai-sync --non-interactive` (agents + skills + plugins + MCP distribute + repos; never collects) |
