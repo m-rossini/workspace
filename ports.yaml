@@ -78,6 +78,7 @@ projects:
   k8s-fleet:
     services:
       k3s-api: 6443
+      registry: 5000
 
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}

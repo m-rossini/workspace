@@ -22,6 +22,9 @@ this repo", so the tree works wherever it is cloned.
 - Container data policy: [docs/container-data.md](docs/container-data.md) —
   persistent app data is bind-mounted under `~/container-data-bound/<project>/`;
   only observability stores may use volumes, with explicit `<tool>-<project>` names.
+- Container registry: [docs/container-registry.md](docs/container-registry.md) —
+  custom images are pushed to `[IP_ADDRESS]:5000/<project>/<name>`; public images
+  (Docker Hub / GHCR) are pulled directly by k3s nodes.
 - Agent CLIs and the Ponytail plugin are per-machine *targets*, installed by
   `scripts/install-agents.sh` and `scripts/sync-plugins.sh`.
 - Agent machines (`~/.claude/skills/`, `~/.codex/skills/`, `~/.config/opencode/…`)
@@ -50,6 +53,7 @@ All scripts resolve paths from their own location; run them from this repo.
 | "collect MCP" | `./scripts/sync-mcp-collect.py` (REVERSE agents → hub, direct ask only, never part of sync) |
 | "remove MCP `<name>`" | `./scripts/sync-mcp-remove.py <name>` (servers.json + all agent configs) |
 | "sync fleet" | `./scripts/sync-fleet.sh [--check] [--install-agents]` (all machines in `machines.txt`) |
+| "push images" / "push registry" | `make push` in any sibling project (tags `[IP_ADDRESS]:5000/<project>/...`, pushes) — see [docs/container-registry.md](docs/container-registry.md) |
 
 ## MCP servers — use these first
 
