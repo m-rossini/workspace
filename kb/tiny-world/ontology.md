@@ -61,7 +61,10 @@ Play mode, shared world and reservation describe the [accepted design for starti
 | Shared world | A campaign with its own crowns, economy, clock and history. Its creator chooses an immediate or scheduled start and whether time pauses or slows when no humans are connected. |
 | Reservation | A claim on a crown before a scheduled start. It protects the player's choice while they are away and becomes a reign when the campaign starts. |
 | Owner | The human who claimed a crown in a world. Ownership lasts across disconnects. An unclaimed crown has an independent AI ruler. |
-| Personal AI governor | Represents an absent owner. The server database stores the governor and its [learned preferences](multiplayer.md#what-your-governor-remembers-q5) across campaigns. The owner's account identifies the governor. The owner sets its **authority** and **personality** for each crown. |
+| Personal AI governor | Represents an absent owner. Each crown has its own instructions. The owner can review decisions and their consequences on return. |
+| Governor authority | Determines what the governor may do. **Govern within instructions** limits commitments and spending. **Full authority** permits independent rule. **Essential care** maintains basic supplies and honours existing commitments. Changes apply to future decisions. |
+| Governor personality | Ranks the choices that authority permits. An owner can mix aggressive, defensive, economic, ceding and negotiating tendencies or start from a historical example. |
+| Personal preference | With the owner's consent, a [reserve preference](multiplayer.md#what-your-governor-remembers-q5) follows the account across participating campaigns. It cannot relax the crown's stated minimum. |
 | Independent AI player | Governs a kingdom in its own right. Its proposed [reinforcement learning](multiplayer.md#independent-reinforcement-learning-player) uses outcomes from simulated campaigns to improve future decisions. |
 | World knowledge | Facts and relationships specific to a campaign. Each ruler learns these separately in each world. |
 | Reign | Begins when the campaign starts or the owner claims the crown, whichever comes later. It lasts until release and can span several sessions and periods of AI control. |
