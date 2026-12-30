@@ -55,13 +55,14 @@ metadata:
   name: nginx
   namespace: default
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: futebol-nginx
   ports:
     - port: 80
       targetPort: 80
       name: http
+      nodePort: 30820
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

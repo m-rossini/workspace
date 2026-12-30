@@ -84,6 +84,10 @@ projects:
     services:
       k3s-api: 6443
       registry: 5000
+      argocd: 30829
+      portal: 30800
+      spotdata: 30810
+      futebol: 30820
 
   # ─── No exposed host ports yet; add a `services:` map when they do ───
   bns: {}

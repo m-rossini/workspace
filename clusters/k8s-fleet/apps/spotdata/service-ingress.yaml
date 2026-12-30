@@ -6,7 +6,7 @@ metadata:
   labels:
     app: spotdata-web
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: spotdata-web
   ports:
@@ -14,6 +14,7 @@ spec:
       targetPort: 8890
       protocol: TCP
       name: http
+      nodePort: 30810
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
