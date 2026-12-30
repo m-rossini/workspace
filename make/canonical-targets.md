@@ -90,7 +90,7 @@ document_repo) in addition to the canonical core.
 | Setup | `install` | Install dependencies (from venv stamp) | bns |
 | Setup | `install-hooks` | Install git/commit hooks | international_futebol_data |
 | Build | `build` | Build container/image | bns, hextide(image), photo_pipeline, sysdyn, international_futebol_data |
-| Build | `push` | Push built image to `[IP_ADDRESS]:5000/<project>/` | k8s-fleet, spotdata, bns, hextide, sysdyn, tiny-world, photo_pipeline, OneGoodArea |
+| Build | `push` | Push built image to `192.168.1.114:5000/<project>/` | k8s-fleet, spotdata, bns, hextide, sysdyn, tiny-world, photo_pipeline, OneGoodArea |
 | Build | `build-core` / `build-cli` | Build language packages | sysdyn |
 | Build | `image` | Build test container | hextide |
 | Build | `demo-image` | Run image without bind mounts | sysdyn |
@@ -184,7 +184,7 @@ help: ## list targets and current settings
 - Container runtime is auto-detected (podman first, then docker), overridable
   via `CONTAINER_RUNTIME=...` — consistent with the permissions work
   (`docker`, `podman` allowed without asking).
-- Registry variables: `REGISTRY ?= [IP_ADDRESS]:5000` and
+- Registry variables: `REGISTRY ?= 192.168.1.114:5000` and
   `TAG ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo latest)`;
   images are tagged `(REGISTRY)/<project>/<name>:$(TAG)` and pushed with
   `make push`. Public images (Docker Hub / GHCR) are not pushed here.

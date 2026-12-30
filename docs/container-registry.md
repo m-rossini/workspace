@@ -8,18 +8,18 @@
 Local registry runs on the k3s control plane:
 
 ```
-[IP_ADDRESS]:5000/<project>/:<git-sha>
+192.168.1.114:5000/<project>/:<git-sha>
 ```
 
 Port `k8s-fleet → registry: 5000` is registered in [ports.yaml](ports.yaml).
-k3s nodes trust `[IP_ADDRESS]:5000` as an insecure (HTTP) registry via
+k3s nodes trust `192.168.1.114:5000` as an insecure (HTTP) registry via
 `/etc/rancher/k3s/registries.yaml` — no Docker Hub mirroring, no auth, LAN-only.
 
 ## Rule
 
 - **Custom-built images** (built from a `Containerfile`/`Dockerfile` in a sibling
   project) **must** be stored into the registry before they can run on k3s:
-  `make build` tags `[IP_ADDRESS]:5000/<project>/:<sha>`,
+  `make build` tags `192.168.1.114:5000/<project>/:<sha>`,
   `make push` pushes it.
 - **Public images** (`postgres:17`, `nginx:alpine`, `redis:7`,
   `ghcr.io/paperless-ngx/...`, `dpage/pgadmin4:9`, …) stay on Docker Hub/GHCR;
@@ -30,15 +30,15 @@ k3s nodes trust `[IP_ADDRESS]:5000` as an insecure (HTTP) registry via
 
 | Project | Image(s) built | Registry image(s) | Push scope |
 |---|---|---|---|
-| `k8s-fleet` | `k8s-fleet-portal:latest` | `[IP_ADDRESS]:5000/k8s-fleet/portal` | portal image |
-| `spotdata` | `spotdata:latest` | `[IP_ADDRESS]:5000/spotdata/spotdata` | web + updater (same image) |
-| `international_futebol_data` | `international-futebol-data:prod`, `futebol-web:prod` | `[IP_ADDRESS]:5000/international_futebol_data/api`, `[IP_ADDRESS]:5000/international_futebol_data/web` | api+mcp share api image |
-| `tiny-world` | `tiny-world:dev`, demo image | `[IP_ADDRESS]:5000/tiny-world/web`, `[IP_ADDRESS]:5000/tiny-world/demo` | coordinate with Codex |
-| `OneGoodArea` | `onegoodarea/postgres:local`, `onegoodarea/neon-compat-proxy:local`, `onegoodarea/api:local`, `onegoodarea/api-refresh:local`, `onegoodarea/api-amenities-refresh:local`, `onegoodarea/web:local`, `onegoodarea/local-events:local`, `onegoodarea/stripe-request-proxy:local` | `[IP_ADDRESS]:5000/onegoodarea/<service>` | deployable stack images only |
-| `photo_pipeline` | `photo-pipeline:<VERSION>` | `[IP_ADDRESS]:5000/photo_pipeline/photo-pipeline` | via `scripts/build.sh` + push |
-| `sysdyn` | `sysdyn:dev` | `[IP_ADDRESS]:5000/sysdyn/sysdyn` | demo image |
-| `bns` | `bean-world:latest` | `[IP_ADDRESS]:5000/bns/bean-world` | |
-| `hextide` | `hextide:dev` | `[IP_ADDRESS]:5000/hextide/hextide` | |
+| `k8s-fleet` | `k8s-fleet-portal:latest` | `192.168.1.114:5000/k8s-fleet/portal` | portal image |
+| `spotdata` | `spotdata:latest` | `192.168.1.114:5000/spotdata/spotdata` | web + updater (same image) |
+| `international_futebol_data` | `international-futebol-data:prod`, `futebol-web:prod` | `192.168.1.114:5000/international_futebol_data/api`, `192.168.1.114:5000/international_futebol_data/web` | api+mcp share api image |
+| `tiny-world` | `tiny-world:dev`, demo image | `192.168.1.114:5000/tiny-world/web`, `192.168.1.114:5000/tiny-world/demo` | coordinate with Codex |
+| `OneGoodArea` | `onegoodarea/postgres:local`, `onegoodarea/neon-compat-proxy:local`, `onegoodarea/api:local`, `onegoodarea/api-refresh:local`, `onegoodarea/api-amenities-refresh:local`, `onegoodarea/web:local`, `onegoodarea/local-events:local`, `onegoodarea/stripe-request-proxy:local` | `192.168.1.114:5000/onegoodarea/<service>` | deployable stack images only |
+| `photo_pipeline` | `photo-pipeline:<VERSION>` | `192.168.1.114:5000/photo_pipeline/photo-pipeline` | via `scripts/build.sh` + push |
+| `sysdyn` | `sysdyn:dev` | `192.168.1.114:5000/sysdyn/sysdyn` | demo image |
+| `bns` | `bean-world:latest` | `192.168.1.114:5000/bns/bean-world` | |
+| `hextide` | `hextide:dev` | `192.168.1.114:5000/hextide/hextide` | |
 
 ### Not pushing (correctly)
 
@@ -54,7 +54,7 @@ From each project:
 
 ```bash
 make build   # builds and tags registry image
-make push    # pushes to [IP_ADDRESS]:5000/<project>/:<sha>
+make push    # pushes to 192.168.1.114:5000/<project>/:<sha>
 ```
 
 Push targets are safe to run before migration — they only touch the registry,
