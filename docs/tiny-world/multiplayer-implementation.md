@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.5 · Stage 5 of 11 is ready to test.** Open `http://127.0.0.1:4182/game/` in two windows. Try Bramholt and Harrowmere. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.5 · Stage 5 of 11 accepted.** Open `http://127.0.0.1:4182/game/` in two windows. Try Bramholt and Harrowmere. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -10,7 +10,7 @@
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
-| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Awaiting review |
+| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Accepted |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
@@ -164,6 +164,7 @@ All six container tests passed, including rejection of a repeated gift reference
 **Pass when** previewing spends nothing, only A pays for A's order, and B cannot see A's draft or private accounts. Both see trade stop and resume on the prepared route. Changing which player created the world confers no trade advantage.
 
 #### 0.5 test results
+Stage 5 was accepted after review. Optional order previews are tracked separately in [Tiny World #27](https://github.com/ptengelmann/tiny-world/issues/27). Stage 6 adds shipment negotiation.
 
 Tiny World `feat/multiplayer-05`, revision `af55074`. The multiplayer server runs the single-player kingdom simulation. The server prepares a private forecast on a copy using the same local forecast rules. The wider market and other rulers can change the result.
 
