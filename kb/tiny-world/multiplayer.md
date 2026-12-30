@@ -154,6 +154,18 @@ The styles work with the game's existing economy and borders. Aggressive play ca
 
 For example, if you repeatedly turn down profitable grain sales to protect winter reserves, your governor can learn to favour a larger buffer in future kingdoms. It must assess each kingdom's actual stores and harvest prospects afresh. A neighbour's broken promise in one world has no bearing on trust in another.
 
+#### Independent reinforcement-learning player
+
+The proposed AI player makes decisions for its own kingdom. Its goal is to improve the kingdom over time under the same rules and with the same information as a human ruler. The personal governor remains responsible for an absent owner's instructions. Independent play earns no points for a later human owner.
+
+Tiny World supports open-ended play. The learning player needs a goal for each training campaign, even when the human game has no finish line. A proposed first goal is to keep people fed through winter while honouring existing commitments. Grain stocks and silver help the ruler judge its options. The test measures what happened to people and whether deliveries arrived. A full granary alone earns no reward. Resilience is tested by repeating the exercise under a shock and observing the recovery.
+
+Personality is part of training. A defensive ruler might keep a reserve, an economic ruler might sell grain and secure replacement supplies, and a negotiating ruler might agree to deliver in stages. Each can learn when its usual approach fails. Compare them against the same goal and across different starting positions. A cautious ruler should still be able to recognise a safe sale.
+
+The server database retains tested strategies and their evaluation history. Each competitive world uses one published version throughout its life. The ruler can adapt to events it observes in that world. Private information and personal governor preferences stay separate from general learning.
+
+The initial allocation of nations will determine which crowns a learning player may occupy. This decision is deferred (Q16).
+
 ### 3.5 The creator chooses the clock when everyone leaves (Q2)
 
 At creation, publish one of the two rules below. It takes effect from the start of the campaign. Count only owners connected to govern this world. Browsing the directory, viewing a read-only screen or playing solo cannot keep the shared clock running at normal speed.
@@ -249,7 +261,7 @@ Three rules matter most when people act at the same time.
 
 ## 6. Delivery proposal and tests
 
-The [staged implementation plan](../../docs/tiny-world/multiplayer-implementation.md) tracks ten playable builds and how to try each one. The four trials below assess the results at increasing scale.
+The [staged implementation plan](../../docs/tiny-world/multiplayer-implementation.md) tracks eleven playable builds and how to try each one. The four trials below assess the results at increasing scale.
 
 Start with the smallest experience that proves the value of another human ruler. Two strangers should be able to meet through a shortage, make an agreement, leave at different times and return to the same outcome.
 
