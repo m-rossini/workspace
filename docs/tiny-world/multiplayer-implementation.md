@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.4 · Stage 4 of 10 is ready to test.** Open `http://127.0.0.1:4182/game/` in two windows. Use a third window to test transferring control. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.4 · Stage 4 of 10 accepted.** Open `http://127.0.0.1:4182/game/` in two windows. Use a third window to test transferring control. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -9,7 +9,7 @@
 | [1](#1-two-rulers-one-world) | Send silver between two human rulers and keep playing solo offline | [0.1 · 78ebaad](#01-test-results) | Merged |
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
-| [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Awaiting review |
+| [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Accepted |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | Pending | — |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
