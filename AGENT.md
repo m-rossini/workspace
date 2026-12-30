@@ -114,8 +114,8 @@ determine when to trigger them contextually:
 
 ## 1. Multi-Agent Synchronization (`agent-coordination`)
 - **Path:** `skills/agent-coordination/`
-- **When to trigger:** Use when working in a repository where multiple AI CLI agents (Claude, Codex, Gemini, etc.) are working concurrently in separate Git worktrees.
-- **Behavior:** Check for `COLLABORATION.md` at the project root, use it as an ephemeral scratchpad, prune resolved entries, and record permanent architectural decisions in Jira if available. Ignore if working alone.
+- **When to trigger:** Whenever more than one AI CLI agent (Claude, Codex, Gemini, …) may work in the same repository, OR when you find a `COLLABORATION.md` already present at the project root left by another agent.
+- **Behavior:** Check for `COLLABORATION.md` at the project root at the start of every session. If it exists, read it and **engage with any open, current items addressed to you or affecting your work**. Skip entries whose dates have passed or whose work is already done — do not engage with them; prune them instead. If it does not exist and you are working alone, do nothing. Use it as an ephemeral scratchpad, prune resolved entries, and record permanent architectural decisions in Jira if available.
 
 ## 2. Concise Writing (`concise-writing`)
 - **Path:** `skills/concise-writing/`
