@@ -27,7 +27,9 @@ This ontology describes the medieval kingdom game covered by the [Tiny World kno
 | Concept | Relationships |
 | --- | --- |
 | Order | A decision by the player, a duke or another ruler that directs action in a settlement, a wider area or a whole realm. |
+| Supply request | A buyer invites one or more crowns to supply goods on stated terms. Each supplier can accept, decline or propose different terms privately. The first agreement closes the request. |
 | Promise | A commitment by one crown to deliver goods to another. Keeping or breaking a promise affects the buyer's **trust** in the seller. |
+| Settlement | Delivery determines the supplier’s payment and how much of the buyer’s advance must be returned. A border closure can leave a promise partly or wholly unfulfilled. |
 | Trust | How one crown views another. Low trust can lead a ruler to close a border. |
 | Forecast | An estimate of how conditions might change with a proposed order compared with leaving things alone. |
 | Outcome | A change observed in the world after a decision. Several events may have contributed to it. |

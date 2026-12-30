@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.5 · Stage 5 of 11 accepted.** Open `http://127.0.0.1:4182/game/` in two windows. Try Bramholt and Harrowmere. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.6 · Stage 6 of 11 is ready to test.** Open `http://127.0.0.1:4182/game/` in three windows. Try Calder, Bramholt and Hellsworth. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -10,8 +10,8 @@
 | [2](#2-create-join-and-return) | Create a world, compete for a crown and come back after a restart | [0.2 · 903d924](#02-test-results) | Merged |
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
-| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Accepted |
-| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | Pending | — |
+| [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Merged |
+| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 18538db](#06-test-results) | Awaiting review |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
@@ -44,7 +44,7 @@ Check the printed result as well as the exit status. Save continuity should say 
 **Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.11` for the eleven planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
-make demo STAGE=5
+make demo STAGE=6
 ```
 
 1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. The stage number selects the exercise. The recorded revision identifies the build. Use `make demo STAGE=1` to repeat the first exercise on the same port.
@@ -188,9 +188,28 @@ The software renderer missed a heartbeat during initial testing. The two-window 
 
 **Build.** Let humans initiate, counter, accept and decline supply requests. Reuse the existing movement, payment, trust and refund rules. Prepare a shortage, two suppliers and a route with no alternative crossing for the blocked case.
 
-**Try it.** A asks B and C for grain. B counters. A accepts B's terms and disconnects during confirmation. C tries to accept the old request. Reconnect A and advance to delivery. Repeat in a fresh world and close the crossing through the deadline.
+**Try it.** Start a new world as Calder, choose **Hold calendar** and join as Bramholt and Hellsworth from two other accounts. Open **Shipments** in each window.
+
+1. In Calder, choose **Request supplies**. The capital needs about 22,581 more grain. Ask both suppliers for 1,000 grain at 2 silver each.
+2. In Bramholt, choose **Counteroffer** and send 800 grain at 2.50 silver each. Hellsworth still sees only the original terms.
+3. In Calder, arm **Disconnect on next order** under **Connection testing · Demo** and choose **Accept counter**. Hellsworth sees **Another supplier won**. Choose **Restore connection** in Calder and compare the two parties’ receipts.
+4. Advance one month at a time until delivery. Check **Shipments** and **Crown history**.
+5. Repeat in a fresh world. Before the first advance, have Bramholt select Calder under **Trade**, choose **Preview closure** and confirm. Advance through September to October of Year 9. The closure between the two crowns blocks this promise even if merchants can use another route.
 
 **Pass when** only B wins, both sides agree on quantity and price, and the advance and final payment add up to the agreed amount for the delivered goods. The blocked case reports the shortfall and correct refund once. Nobody needs to wait for a random AI decision.
+
+#### 0.6 test results
+
+Tiny World `feat/multiplayer-06`, revision `18538db`. Both three-window trials used the shared kingdom simulation. After the interrupted acceptance, Calder and Bramholt saw the same agreement. The competing supplier could no longer accept it.
+
+| Scenario | Delivered | Advance | Payment on delivery | Refund | Net paid | Buyer trust |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Open crossing | 800 | 600 | 1,400 | 0 | 2,000 | Increased |
+| Closed before dispatch | 0 | 600 | 0 | 600 | 0 | Decreased |
+
+All amounts are silver. In a separate trial, the border closed after 337.5 of 1,000 grain arrived. The buyer paid 675 silver net and received 397.50 back from the original 600.
+
+Eight multiplayer container tests passed, including a restart before movement, another after settlement, an expired invitation and a gift funded by an advance. A ninth test for partial delivery passed separately in the final image. Solo save continuity, borders, diplomacy, the village suite, simulated SSH deployment and database transfers also passed. The browser tests paused map drawing on the software renderer. They did not measure rendering performance or full-world capacity.
 
 ### 7. Choose your AI
 
