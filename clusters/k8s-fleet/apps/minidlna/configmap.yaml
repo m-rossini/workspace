@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minidlna-config
+  namespace: default
+  labels:
+    app: minidlna
+data:
+  minidlna.conf: |
+    media_dir=V,/opt/Videos
+    friendly_name=Fedora MiniDLNA
+    inotify=yes

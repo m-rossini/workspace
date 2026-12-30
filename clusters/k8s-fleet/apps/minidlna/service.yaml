@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: minidlna
+  namespace: default
+  labels:
+    app: minidlna
+spec:
+  type: NodePort
+  selector:
+    app: minidlna
+  ports:
+    - port: 8200
+      targetPort: 8200
+      nodePort: 30200
+      protocol: TCP
+      name: http

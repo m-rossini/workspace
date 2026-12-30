@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minidlna
+  namespace: default
+  labels:
+    app: minidlna
+    project: standalone
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minidlna
+  template:
+    metadata:
+      labels:
+        app: minidlna
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rossini
+      containers:
+        - name: minidlna
+          image: docker.io/vladgh/minidlna:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8200
+              name: http
+          env:
+            - name: MINIDLNA_MEDIA_DIR
+              value: "V,/opt/Videos"
+            - name: MINIDLNA_FRIENDLY_NAME
+              value: "Fedora MiniDLNA"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          volumeMounts:
+            - name: minidlna-cache
+              mountPath: /var/cache/minidlna
+      volumes:
+        - name: minidlna-cache
+          emptyDir: {}

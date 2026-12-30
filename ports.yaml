@@ -53,6 +53,11 @@ projects:
       nextcloud: 8002
       nextcloud-apache: 8003
 
+  # ─── minidlna — standalone media container, k3s-managed on rossini ───
+  minidlna:
+    services:
+      http: 30200
+
   # ─── sysdyn — vite demo ───
   sysdyn:
     services:
