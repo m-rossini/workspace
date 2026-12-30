@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.6 · Stage 6 of 11 is ready to test.** Open `http://127.0.0.1:4182/game/` in three windows. Try Calder, Bramholt and Hellsworth. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.6 · Stage 6 of 11 is merged.** Open `http://127.0.0.1:4182/game/` in three windows. Try Calder, Bramholt and Hellsworth. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -11,7 +11,7 @@
 | [3](#3-schedule-a-start) | Reserve a crown and watch a world start without its creator | [0.3 · 5ed1bef](#03-test-results) | Merged |
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Merged |
-| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 781d2e4](#06-test-results) | Awaiting review |
+| [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 781d2e4](#06-test-results) | Merged |
 | [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
