@@ -4,8 +4,7 @@ metadata:
   name: argocd-server
   namespace: argocd
   annotations:
-    # argocd-server serves HTTPS with a self-signed cert internally.
-    traefik.ingress.kubernetes.io/service.serversscheme: https
+    # argocd-server runs with server.insecure=true (plain HTTP on 8080).
     traefik.ingress.kubernetes.io/router.entrypoints: web
 spec:
   ingressClassName: traefik
@@ -19,4 +18,4 @@ spec:
               service:
                 name: argocd-server
                 port:
-                  number: 443
+                  number: 80

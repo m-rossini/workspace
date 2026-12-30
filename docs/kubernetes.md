@@ -83,6 +83,17 @@ Symptom when missing: `ImagePullBackOff` with
 4. Stop and disable the old container/quadlet/compose stack.
 5. Only then remove its old volumes (named volumes kept per policy).
 
+## Cluster quirks
+
+- **perez (WSL) cannot route pod traffic to/from other nodes.** Verified with
+  cross-node pod pings and service curls: the other nodes reach each other,
+  perez does not. Consequence: never schedule ingress/single-replica pods
+  there. Traefik was moved off perez with a nodeAffinity `NotIn perez` on its
+  Deployment (a live change, reapply after k3s upgrades).
+- Node firewalls need the k3s ports open: 80/443, 6443, 10250, 8472/udp
+  (flannel VXLAN), 30000-32767 (NodePorts); ufw also needs
+  `DEFAULT_FORWARD_POLICY="ACCEPT"`.
+
 ## Gotchas
 
 - **Service env vars break some images**: k8s injects `MINIDLNA_*`-style vars
