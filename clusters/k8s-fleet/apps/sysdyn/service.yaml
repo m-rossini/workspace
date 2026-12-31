@@ -4,9 +4,9 @@ metadata:
   name: sysdyn
   namespace: default
   annotations:
-    portal/name: "Sysdyn"
+    portal/name: "SysDyn"
     portal/tag: "Simulation"
-    portal/description: "System dynamics models with Monte Carlo experiments: build, simulate and explore feedback models in the browser."
+    portal/description: "System dynamics simulation playground with a Monte Carlo CLI."
   labels:
     app: sysdyn
 spec:
