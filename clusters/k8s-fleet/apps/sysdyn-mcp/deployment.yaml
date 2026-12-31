@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sysdyn-mcp
+  namespace: default
+  labels:
+    app: sysdyn-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sysdyn-mcp
+  template:
+    metadata:
+      labels:
+        app: sysdyn-mcp
+    spec:
+      # Data gravity: the model library lives on lilo.
+      nodeSelector:
+        kubernetes.io/hostname: lilo
+      initContainers:
+        # First start: seed the host model library from the image.
+        - name: seed-models
+          image: 192.168.1.114:5000/sysdyn/sysdyn:60502f7
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "mkdir -p /data/models && cp -n /app/models/*.yaml /data/models/ 2>/dev/null || true"]
+          volumeMounts:
+            - name: models
+              mountPath: /data/models
+      containers:
+        - name: mcp
+          image: 192.168.1.114:5000/sysdyn/sysdyn:60502f7
+          imagePullPolicy: IfNotPresent
+          # shortcut: dev image builds the MCP at start; upgrade to a
+          # dedicated image when startup time or image size matters.
+          command: ["sh", "-c"]
+          args: ["npm run build:mcp && exec node packages/sysdyn-mcp/dist/main.js --http 8765"]
+          env:
+            - name: SYSDYN_MODELS_DIR
+              value: /data/models
+          ports:
+            - containerPort: 8765
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8765
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8765
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: models
+              mountPath: /data/models
+      volumes:
+        - name: models
+          hostPath:
+            path: /home/lilo/container-data-bound/sysdyn/models
+            type: DirectoryOrCreate
