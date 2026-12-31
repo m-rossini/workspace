@@ -20,7 +20,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: web
-          image: 192.168.1.114:5000/international_futebol_data/web:ecb7ba4bd085
+          image: 192.168.1.114:5000/international_futebol_data/web:d070307
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
