@@ -4,6 +4,7 @@ metadata:
   name: fleet-portal
   namespace: default
   annotations:
+    link.argocd.argoproj.io/external-link: "http://192.168.1.123:30800"
   labels:
     app: fleet-portal
 spec:
