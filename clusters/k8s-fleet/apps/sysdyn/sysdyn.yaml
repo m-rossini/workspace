@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sysdyn
+  namespace: default
+  labels:
+    app: sysdyn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sysdyn
+  template:
+    metadata:
+      labels:
+        app: sysdyn
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: demo
+          image: 192.168.1.114:5000/sysdyn/sysdyn:729c9a5
+          imagePullPolicy: IfNotPresent
+          # Vite binds localhost by default; forward --host through the workspace script.
+          command: ["npm", "run", "dev", "-w", "packages/sysdyn-demo", "--", "--host", "0.0.0.0"]
+          ports:
+            - containerPort: 5173
+              name: http
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sysdyn
+  namespace: default
+  annotations:
+    portal/name: "SysDyn"
+    portal/tag: "Simulation"
+    portal/description: "System dynamics simulation playground with a Monte Carlo CLI."
+spec:
+  type: NodePort
+  selector:
+    app: sysdyn
+  ports:
+    - port: 5173
+      targetPort: 5173
+      nodePort: 30840
+      name: http
