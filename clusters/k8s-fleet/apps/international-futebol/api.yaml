@@ -34,6 +34,9 @@ spec:
               value: http://openobserve:5080/api/default
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
               value: http/protobuf
+            - name: OTEL_EXPORTER_OTLP_HEADERS
+              valueFrom:
+                secretKeyRef: { name: futebol-api-env, key: OTEL_EXPORTER_OTLP_HEADERS }
             - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
               value: "true"
             - name: DEEPSEEK_API_KEY

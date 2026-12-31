@@ -37,6 +37,9 @@ spec:
               value: http://openobserve:5080/api/default
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
               value: http/protobuf
+            - name: OTEL_EXPORTER_OTLP_HEADERS
+              valueFrom:
+                secretKeyRef: { name: futebol-mcp-env, key: OTEL_EXPORTER_OTLP_HEADERS }
           resources:
             requests: { cpu: 50m, memory: 128Mi }
             limits: { cpu: 500m, memory: 512Mi }
