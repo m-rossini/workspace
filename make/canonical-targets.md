@@ -191,7 +191,7 @@ help: ## list targets and current settings
 - Thin wrappers delegate to `scripts/*.sh` (photo_pipeline) or included
   `mk/*.mk` / `make/*.mk` modules rather than inlining long recipes.
 - **GitHub repo creation / push:** the `gh` CLI is not installed on this
-  machine. Per the MCP-first rule in AGENT.md, use the GitHub MCP server
+  machine. Per the MCP-first rule in AGENTS.md, use the GitHub MCP server
   (`mcp/servers.json` → `github`) for any GitHub write actions (create repo,
   push, PR) rather than the `gh` CLI.
 

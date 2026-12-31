@@ -1,7 +1,7 @@
 # Container data policy — where persistent data lives
 
 > Hub rule for every sibling project. Source of truth: this file, linked from
-> [AGENT.md](../AGENT.md). Applies to Docker Compose and Podman Compose alike.
+> [AGENTS.md](../AGENTS.md). Applies to Docker Compose and Podman Compose alike.
 
 ## The rule
 
