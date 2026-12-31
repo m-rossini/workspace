@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: k8s-fleet
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    # One Application per directory under the GitOps tree: a new project dir
+    # is all it takes to add an app.
+    - git:
+        repoURL: git@github.com:m-rossini/workspace.git
+        revision: main
+        directories:
+          - path: clusters/k8s-fleet/apps/*
+          - path: clusters/k8s-fleet/infrastructure/*
+  template:
+    metadata:
+      name: '{{.path.basename}}'
+      labels:
+        fleet: k8s-fleet
+    spec:
+      project: default
+      source:
+        repoURL: git@github.com:m-rossini/workspace.git
+        targetRevision: main
+        path: '{{.path.path}}'
+        directory:
+          recurse: true
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: default
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: true
