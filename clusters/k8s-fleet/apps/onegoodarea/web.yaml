@@ -56,6 +56,7 @@ kind: Service
 metadata:
   name: web
   annotations:
+    link.argocd.argoproj.io/external-link: "http://192.168.1.123:30830"
     portal/name: "OneGoodArea"
     portal/tag: "Area data"
     portal/description: "UK area intelligence: amenities, geography and property signals."

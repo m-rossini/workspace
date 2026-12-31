@@ -4,6 +4,7 @@ metadata:
   name: spotdata
   namespace: default
   annotations:
+    link.argocd.argoproj.io/external-link: "http://192.168.1.123:30810"
     portal/name: "SpotData"
     portal/tag: "Music"
     portal/description: "Your whole Spotify listening history: top tracks, artists, albums, hours, streaks and more."

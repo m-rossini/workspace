@@ -54,6 +54,7 @@ kind: Service
 metadata:
   name: nginx
   annotations:
+    link.argocd.argoproj.io/external-link: "http://192.168.1.123:30820"
     portal/name: "International Football Stats"
     portal/tag: "Football"
     portal/description: "Teams, tournaments, ELO ratings, match stats, simulations and football history."
