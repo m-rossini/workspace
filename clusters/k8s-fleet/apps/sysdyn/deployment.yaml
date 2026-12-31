@@ -19,6 +19,8 @@ spec:
         - name: web
           image: 192.168.1.114:5000/sysdyn/sysdyn:729c9a5
           imagePullPolicy: IfNotPresent
+          # The image CMD nests npm run, so its --host flag never reaches vite.
+          command: ["npm", "run", "dev", "-w", "packages/sysdyn-demo", "--", "--host", "0.0.0.0"]
           ports:
             - containerPort: 5173
               name: http
