@@ -258,7 +258,7 @@ sync_skills_win() { # local-win: copy (never symlink - Windows apps can't resolv
       fi
       changed=$((changed+1))
     done
-    if [ "$CHECK_ONLY" -eq 0 ]; then cp -f "$REPO_DIR/AGENT.md" "$winroot/$agent/AGENT.md" 2>/dev/null || true; fi
+    if [ "$CHECK_ONLY" -eq 0 ]; then cp -f "$REPO_DIR/AGENTS.md" "$winroot/$agent/AGENTS.md" 2>/dev/null || true; fi
   done
   [ "$CHECK_ONLY" -eq 1 ] || echo "  [skills] copied $changed skill dirs (Windows copies, kept fresh by this script)"
 }

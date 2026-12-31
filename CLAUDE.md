@@ -1,9 +1,10 @@
 # CLAUDE.md — workspace (hub)
 
-Claude Code loads this file automatically. The same rules are in
-[AGENTS.md](AGENTS.md) for Codex and OpenCode; keep the two in sync.
+Claude Code loads this file automatically. The hub rules live in
+[AGENTS.md](AGENTS.md), the single instructions file shared with Codex and
+OpenCode.
 
-@AGENT.md
+@AGENTS.md
 @README.md
 
 ## Claude-specific notes

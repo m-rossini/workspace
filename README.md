@@ -6,7 +6,7 @@ repos (every directory with a `.git` folder at the same level as this repo) on
 the latest version. No absolute local paths are used anywhere — everything
 resolves from the repo location, so the tree works wherever it is cloned.
 
-> Agents: read [AGENT.md](AGENT.md) as well as this file. It holds the hub
+> Agents: read [AGENTS.md](AGENTS.md) as well as this file. It holds the hub
 > rules, the user-command → script-action map, the MCP list (MCP takes
 > precedence over skills), and the skill triggers.
 
@@ -30,7 +30,7 @@ resolves from the repo location, so the tree works wherever it is cloned.
 | `catalogue.txt` | Minimum catalogue of hub projects by remote `owner/repo`. `sync-repos.sh` warns about entries not cloned locally. |
 | `ai-sync` | Interactive driver (and `--non-interactive` full-sync) over all of the above. |
 | `scripts/statusline.sh` | Claude Code status line (dir, branch/worktree, model, date/time, tokens, cost). Linked from `~/.claude/statusline.sh`. |
-| `AGENTS.md` / `CLAUDE.md` | Agent entry points: `AGENTS.md` for Codex and OpenCode, `CLAUDE.md` (imports AGENT.md + README.md) for Claude Code. |
+| `AGENTS.md` / `CLAUDE.md` | Agent entry points: `AGENTS.md` is the single instructions file for Codex, OpenCode and Claude Code; `CLAUDE.md` imports AGENTS.md + README.md for Claude Code. |
 
 ## Workflows
 

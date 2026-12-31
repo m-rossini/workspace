@@ -1,7 +1,7 @@
 # Container registry — custom images
 
 > Hub rule for every sibling project whose images run on k3s (or may run on it).
-> Source of truth: this file, linked from [AGENT.md](../AGENT.md).
+> Source of truth: this file, linked from [AGENTS.md](../AGENTS.md).
 
 ## Registry endpoint
 

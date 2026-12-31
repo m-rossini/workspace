@@ -19,9 +19,9 @@ CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
 CODEX_SKILLS_DIR="$HOME/.codex/skills"
 OPENCODE_SKILLS_DIR="$HOME/.config/opencode/skills"
 
-AGENT_REPO="$REPO_ROOT/AGENT.md"
+AGENT_REPO="$REPO_ROOT/AGENTS.md"
 
-# Link AGENT.md into an agent's skills dir, unless that dir already resolves
+# Link AGENTS.md into an agent's skills dir, unless that dir already resolves
 # back to the repo (in which case the repo is already mounted there).
 link_agent_md() {
   local agent_dir="$1"
@@ -29,12 +29,14 @@ link_agent_md() {
   agent_dir_real=$(realpath "$agent_dir" 2>/dev/null)
 
   if [ "$agent_dir_real" = "$REPO_SKILLS_REAL" ]; then
-    echo "  $agent_dir is a link to the repo itself; AGENT.md already present"
+    echo "  $agent_dir is a link to the repo itself; AGENTS.md already present"
     return 0
   fi
 
   mkdir -p "$agent_dir" || return 1
-  local agent_link="$agent_dir/AGENT.md"
+  # Drop the pre-consolidation AGENT.md link, now a dangling symlink.
+  [ -L "$agent_dir/AGENT.md" ] && rm -f "$agent_dir/AGENT.md"
+  local agent_link="$agent_dir/AGENTS.md"
   if [ -L "$agent_link" ]; then
     if [ "$(readlink "$agent_link")" != "$AGENT_REPO" ]; then
       rm -f "$agent_link"
@@ -128,7 +130,7 @@ fi
 for skill_dir in "$REPO_SKILLS_DIR"/*; do
   [ -d "$skill_dir" ] || continue
   skill_name=$(basename "$skill_dir")
-  [ "$skill_name" = "AGENT.md" ] && continue
+  [ "$skill_name" = "AGENTS.md" ] && continue
   [[ "$skill_name" == .* ]] && continue
   # skills/synced/ is a generated third-party cache (see .gitignore),
   # not a source skill - never link it into agent dirs.
