@@ -6,7 +6,8 @@
 ## Cluster
 
 - Control plane: `perez` (k3s server, WSL). Workers: `tengelmann`, `rossini`, `boyz`, `lilo`.
-- Ingress: Traefik. Storage: `local-path` plus bind mounts per [container-data.md](container-data.md).
+- Access: IP:NodePort only (no Ingress; `.lan` hostnames need a hosts entry on every machine).
+  Storage: `local-path` plus bind mounts per [container-data.md](container-data.md).
 - Local registry: `192.168.1.114:5000` (see [container-registry.md](container-registry.md)).
 
 ## Commands
