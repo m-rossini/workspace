@@ -146,13 +146,13 @@ The styles work with the game's existing economy and borders. Aggressive play ca
 
 #### What your governor remembers (Q5)
 
-**The server database stores your personal AI governor, its settings and what it learns.** Your multiplayer account identifies you as the owner. The browser keeps no permanent copy. Sign in from any device to use the same governor across campaigns, even after a server restart. You keep your governor when you release a crown. Offline single-player keeps its existing local saves.
+**The server database keeps your governor settings and preferences private to your account.** Sign in from any device to resume a crown with its own authority, personality and limits. The browser keeps no permanent copy. Offline single-player keeps its existing local saves.
 
-- **Personal experience** comes from your choices, corrections and the results of decisions made on your behalf. The governor can learn which strategies tend to suit you across campaigns. Your current instructions and authority limits always take priority.
+- **Personal experience** starts with explicit corrections. If you opt in, the governor remembers how much extra stock you prefer to keep above the local reserve. Only this preference follows you to other campaigns where you enable learning. Turning learning off leaves the crown's instructions in force. Learning from the outcomes of past decisions is a longer-term goal.
 - **World knowledge** stays in the campaign where it arose. Each kingdom has its own supplies, promises, trade routes and relationships. Private information from one world cannot influence play in another.
 - **General training** lets AI rulers try new strategies in simulated campaigns. The proposed fairness rule keeps the same general AI version throughout each competitive campaign.
 
-For example, if you repeatedly turn down profitable grain sales to protect winter reserves, your governor can learn to favour a larger buffer in future kingdoms. It must assess each kingdom's actual stores and harvest prospects afresh. A neighbour's broken promise in one world has no bearing on trust in another.
+For example, you can ask the governor to keep more grain after it offers too much of your winter supply. In another kingdom the governor applies that preference to the new kingdom's needs. A neighbour's broken promise in one world has no bearing on trust in another.
 
 #### Independent reinforcement-learning player
 

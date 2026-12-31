@@ -1,6 +1,6 @@
 # Tiny World multiplayer implementation plan
 
-**Multiplayer 0.6 · Stage 6 of 11 is merged.** Open `http://127.0.0.1:4182/game/` in three windows. Try Calder, Bramholt and Hellsworth. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
+**Multiplayer 0.7 · Stage 7 of 11 is merged.** Open `http://127.0.0.1:4182/game/` in two windows. Try Calder and Bramholt. Every multiplayer stage uses the same hub port, 4182. The separate solo site stays on 4180. The [design decisions](../../kb/tiny-world/multiplayer.md) stay in the Tiny World KB.
 
 ## Progress
 
@@ -12,7 +12,7 @@
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Merged |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 781d2e4](#06-test-results) | Merged |
-| [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | Pending | — |
+| [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | [0.7 · eccda52](#07-test-results) | Merged |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
 | [10](#10-fill-a-world) | Fill all 118 seats, recover after a mass reconnect and run a second world | Pending | — |
@@ -44,7 +44,7 @@ Check the printed result as well as the exit status. Save continuity should say 
 **Versioning.** Each stage gets its own multiplayer version, from `0.1` through `0.11` for the eleven planned stages. Check the launch screen, server log or browser console for the version at startup. The demo runs separately from the existing `make up` site.
 
 ```sh
-make demo STAGE=6
+make demo STAGE=7
 ```
 
 1. Run it in the delivered Tiny World checkout with Make and Docker Compose or Podman Compose. The stage number selects the exercise. The recorded revision identifies the build. Use `make demo STAGE=1` to repeat the first exercise on the same port.
@@ -223,13 +223,24 @@ All twelve multiplayer container tests passed, including clock permissions, conc
 
 ### 7. Choose your AI
 
-**Build.** At joining and during play, let owners choose **Govern within instructions**, **Full authority** or **Essential care**. Offer custom aggressive, defensive, economic, ceding and negotiating tendencies alongside historically inspired presets. Record the reason for each decision.
+**Choose a governor.** Open **Governor** while choosing your crown or during play. The example responds to your edits before you commit them. Start with a historical preset or name your own mix of aggressive, defensive, economic, ceding and negotiating tendencies. Changes during play take effect when the server confirms **Save governor**.
 
-**Try it.** Take the same prepared grain request twice with a limited surplus. Leave A under a defensive profile, then under a negotiating profile in a fresh copy. B stays online. Change A's authority to essential care before a new long-term offer, disconnect and return.
+| Authority | What happens while you are away |
+| --- | --- |
+| Govern within instructions | Allow emergency supplies and offers due within six months, subject to estimated spending per decision and the reserve. Hold purchase counteroffers for the owner. |
+| Full authority | Allow the usual independent court to act and accept counteroffers within the original purchase terms. |
+| Essential care | Maintain emergency grain supplies and earlier agreements. Defer new deals and optional projects. |
 
-**Pass when** the defensive AI protects the stated reserve and the negotiator proposes a smaller shipment in this scenario. Essential care defers the new long-term commitment. The briefing explains the choices. A change of instructions leaves earlier agreements intact.
+1. Create a world as Calder and **Hold calendar** in the opening month. Join as Bramholt from a second account. Choose Alfred under **Govern within instructions**. Keep the default reserve and spending limit, with learning off.
+2. In Calder's **Shipments**, request 10,000 grain at 2 silver each from Bramholt. Leave the world as Bramholt. In Calder, **Advance one month**. Return to Bramholt via **My worlds**. Read **Return briefing** and **Crown history**.
+3. Repeat in a fresh opening with Roosevelt. As Calder, accept the smaller counteroffer. Resume Bramholt, choose **Essential care** and save. Send another request, leave as Bramholt and advance time as Calder. Check both the old agreement and the new request.
+4. Save a custom personality with **Use personal learning** enabled. Select **Keep more**. Each correction adjusts the extra reserve by five percentage points of demand, within zero to 25. Sign back in from a fresh device after a server restart. The original crown keeps its settings. Only the [reserve preference](../../kb/tiny-world/multiplayer.md#what-your-governor-remembers-q5) carries to another campaign with learning enabled.
 
-**Test server storage.** Save A's governor settings, close the browser and restart the server. Sign in as A on a fresh device and resume the crown. The server must restore the saved settings without any local save or import. B must have no access to A's governor. When [learning across campaigns](../../kb/tiny-world/multiplayer.md#what-your-governor-remembers-q5) is available, repeat with a learned preference in a new world. Verify that the preference survives and the old world's private facts stay behind.
+#### 0.7 test results
+
+Tiny World `feat/multiplayer-07`, revision `eccda52`. Alfred protected Bramholt's reserve. Roosevelt countered with 4,937 grain at 1.90 silver each. Calder accepted. After the switch to Essential care, the earlier shipment arrived in full for 9,380.30 silver with no refund. The second request expired unanswered.
+
+The PostgreSQL test restored the owner's settings after a restart, rejected an attempt to change another ruler's governor and carried a five-point correction into a fresh campaign with an empty shipment book. The two-window Chrome test checked the preview, the buyer's counteroffer, the owner's briefing and history, changes during play and feedback at phone width. The test paused map drawing to limit software rendering. Settlement was checked through the game connection and the recorded receipt. A separate regression test confirmed that a governor accepting a shipment and the resulting supply order appear as one decision.
 
 ### 8. Reconcile the score
 
