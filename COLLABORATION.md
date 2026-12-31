@@ -1,15 +1,8 @@
-# COLLABORATION.md — workspace hub agent board
+# COLLABORATION.md
 
-Ephemeral bulletin board for agents working in this repo concurrently.
-Delete entries once resolved. Keep it short.
-
-## Roster (who is where)
-
-| agent | where | doing |
-|---|---|---|
-| opencode (perez) | main checkout `/home/perez/projetos/workspace` | k8s fleet: manifests in `clusters/k8s-fleet/`, Argo CD |
-| codex (guardian) | main checkout | reviews |
-| opencode (tiny-world docs) | `.worktrees/tiny-world-multiplayer-02..07` | Tiny World KB/multiplayer docs |
+Ephemeral board for agents working in this checkout concurrently. Read it at
+session start, edit entries in place, and delete them once resolved. Permanent
+decisions belong in the repo docs, not here.
 
 ## Hazards
 
@@ -29,7 +22,3 @@ Delete entries once resolved. Keep it short.
   (no Ingress); external-link annotations on Services.
 - tiny-world docs (other agent): worktrees 02-07, do not edit those KB files
   from the main checkout without checking `git status`.
-
-## Requests / answers
-
-- (none)
