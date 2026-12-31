@@ -12,7 +12,7 @@
 | [4](#4-disconnect-and-reconnect) | Recover the same crown and verify who governed each month | [0.4 · 9d8acda](#04-test-results) | Merged |
 | [5](#5-govern-your-own-kingdom) | Govern two kingdoms independently and see the effects across a border | [0.5 · af55074](#05-test-results) | Merged |
 | [6](#6-negotiate-a-shipment) | Ask another human for supplies and settle a deal | [0.6 · 781d2e4](#06-test-results) | Merged |
-| [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | [0.7 · 419118b](#07-test-results) | Merged |
+| [7](#7-choose-your-ai) | Compare how two AI personalities handle the same shortage | [0.7 · eccda52](#07-test-results) | Merged |
 | [8](#8-reconcile-the-score) | Audit playtime, connections and human, AI and combined scores | Pending | — |
 | [9](#9-play-over-the-internet) | Play from different networks, then run a small public pilot | Pending | — |
 | [10](#10-fill-a-world) | Fill all 118 seats, recover after a mass reconnect and run a second world | Pending | — |
@@ -238,9 +238,9 @@ All twelve multiplayer container tests passed, including clock permissions, conc
 
 #### 0.7 test results
 
-Tiny World `feat/multiplayer-07`, revision `419118b`. Alfred protected Bramholt's reserve. Roosevelt countered with 4,937 grain at 1.90 silver each. Calder accepted. After the switch to Essential care, the earlier shipment arrived in full for 9,380.30 silver with no refund. The second request expired unanswered.
+Tiny World `feat/multiplayer-07`, revision `eccda52`. Alfred protected Bramholt's reserve. Roosevelt countered with 4,937 grain at 1.90 silver each. Calder accepted. After the switch to Essential care, the earlier shipment arrived in full for 9,380.30 silver with no refund. The second request expired unanswered.
 
-The PostgreSQL test restored the owner's settings after a restart, rejected an attempt to change another ruler's governor and carried a five-point correction into a fresh campaign with an empty shipment book. The two-window Chrome test checked the preview, the buyer's counteroffer, the owner's briefing and history, changes during play and feedback at phone width. The test paused map drawing to limit software rendering. Settlement was checked through the game connection and the recorded receipt.
+The PostgreSQL test restored the owner's settings after a restart, rejected an attempt to change another ruler's governor and carried a five-point correction into a fresh campaign with an empty shipment book. The two-window Chrome test checked the preview, the buyer's counteroffer, the owner's briefing and history, changes during play and feedback at phone width. The test paused map drawing to limit software rendering. Settlement was checked through the game connection and the recorded receipt. A separate regression test confirmed that a governor accepting a shipment and the resulting supply order appear as one decision.
 
 ### 8. Reconcile the score
 
