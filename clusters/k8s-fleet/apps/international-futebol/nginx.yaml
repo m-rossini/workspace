@@ -67,24 +67,3 @@ spec:
       targetPort: 80
       name: http
       nodePort: 30820
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: futebol
-  namespace: default
-  annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: futebol.lan
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: nginx
-                port:
-                  number: 80

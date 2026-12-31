@@ -19,24 +19,3 @@ spec:
       protocol: TCP
       name: http
       nodePort: 30810
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: spotdata
-  namespace: default
-  annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: spotdata.lan
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: spotdata
-                port:
-                  number: 8890
