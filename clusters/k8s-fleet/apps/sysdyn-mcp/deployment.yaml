@@ -21,7 +21,7 @@ spec:
       initContainers:
         # First start: seed the host model library from the image.
         - name: seed-models
-          image: 192.168.1.114:5000/sysdyn/sysdyn:60502f7
+          image: 192.168.1.114:5000/sysdyn/sysdyn:bd3cd7b
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "mkdir -p /data/models && cp -n /app/models/*.yaml /data/models/ 2>/dev/null || true"]
           volumeMounts:
@@ -29,7 +29,7 @@ spec:
               mountPath: /data/models
       containers:
         - name: mcp
-          image: 192.168.1.114:5000/sysdyn/sysdyn:60502f7
+          image: 192.168.1.114:5000/sysdyn/sysdyn:bd3cd7b
           imagePullPolicy: IfNotPresent
           # shortcut: dev image builds the MCP at start; upgrade to a
           # dedicated image when startup time or image size matters.
