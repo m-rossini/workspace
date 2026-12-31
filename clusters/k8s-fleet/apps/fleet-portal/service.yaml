@@ -3,6 +3,10 @@ kind: Service
 metadata:
   name: fleet-portal
   namespace: default
+  annotations:
+    portal/name: "Fleet Portal"
+    portal/tag: "Fleet"
+    portal/description: "Browse screen for the apps running on the home Kubernetes fleet."
   labels:
     app: fleet-portal
 spec:

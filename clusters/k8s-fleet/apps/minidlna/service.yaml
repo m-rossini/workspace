@@ -2,6 +2,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: minidlna
+  annotations:
+    portal/name: "MiniDLNA"
+    portal/tag: "Media"
+    portal/description: "Media server for videos on rossini, browsable over HTTP and discoverable by DLNA players."
   namespace: default
   labels:
     app: minidlna

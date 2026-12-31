@@ -3,6 +3,10 @@ kind: Service
 metadata:
   name: spotdata
   namespace: default
+  annotations:
+    portal/name: "SpotData"
+    portal/tag: "Music"
+    portal/description: "Your whole Spotify listening history: top tracks, artists, albums, hours, streaks and more."
   labels:
     app: spotdata-web
 spec:
