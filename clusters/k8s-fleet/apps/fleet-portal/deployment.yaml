@@ -20,7 +20,7 @@ spec:
         kubernetes.io/hostname: lilo
       containers:
         - name: portal
-          image: 192.168.1.114:5000/k8s-fleet/portal:8e21e54
+          image: 192.168.1.114:5000/k8s-fleet/portal:de07b64
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
